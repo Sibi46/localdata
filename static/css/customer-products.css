@@ -11,3 +11,13 @@
 .jewellery-card h3 a,.jewellery-card .home-product-name{color:#fff}.jewellery-card .product-shop,.jewellery-card .home-product-shop,.jewellery-card .product-location{color:#c3c9d2}
 .jewellery-card .product-prices strong,.jewellery-card .home-product-price{color:#f6dc9e}.jewellery-card .product-prices del,.jewellery-card .home-product-price del{color:#aeb6c1}
 .jewellery-card .product-shop-link{color:#e8cd92;border-color:#34383f}.jewellery-detail .product-image-stage,.jewellery-detail .product-thumbnails button{background:#0b0c0f;border-color:#30343b}.jewellery-detail .gallery-counter{background:#25282ee8;color:#f6dc9e}
+
+/* Preserve uploaded photo colours on dark cards; override the older pastel theme. */
+.product-card .product-image img{mix-blend-mode:normal}
+.studio-theme .market-page .product-card.jewellery-card .product-image{background:#090a0c}
+.studio-theme .market-page .product-card.jewellery-card h3 a{color:#fff}
+.studio-theme .market-page .product-card.jewellery-card .product-shop,
+.studio-theme .market-page .product-card.jewellery-card .product-location{color:#c3c9d2}
+.studio-theme .market-page .product-card.jewellery-card .product-prices strong{color:#f6dc9e}
+.studio-theme .market-page .product-card.jewellery-card .product-prices del{color:#aeb6c1}
+.studio-theme .market-page .product-card.jewellery-card .product-shop-link{color:#e8cd92;border-color:#34383f}
