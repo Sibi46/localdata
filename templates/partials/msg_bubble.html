@@ -1,5 +1,6 @@
 {% load tz %}{% with mine=msg.sender_id|stringformat:"d" %}
 <div class="bubble-wrap {% if msg.sender == me %}mine{% else %}theirs{% endif %}" data-id="{{ msg.pk }}">
+  {% include 'partials/product_quote.html' %}
   {% if msg.msg_type == 'text' %}
     <div class="bubble">{{ msg.content }}</div>
 

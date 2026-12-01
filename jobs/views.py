@@ -35,6 +35,7 @@ def api_pincode_lookup(request,pin):
 def home(request):
     from .account import selected_area
     from .shop import public_products
+    from .catalog_highlights import home_selection
     import random
     area=selected_area(request)
     products=public_products()
@@ -49,7 +50,7 @@ def home(request):
     AdPost.objects.filter(pk__in=[ad.pk for ad in live_ads]).update(views=F('views')+1)
     banners=Advertiser.objects.filter(status='approved').exclude(banner_image='').exclude(banner_image__isnull=True)
     from jobportal.seo import metadata
-    return render(request,'index.html',{'seo':metadata(request),'home_products':products.order_by('?')[:8],'business_logos':businesses.order_by('-pk')[:12],
+    return render(request,'index.html',{'seo':metadata(request),'home_products':home_selection(products),'business_logos':businesses.order_by('-pk')[:12],
         'live_ads':live_ads,'homepage_ads':[ad for ad in live_ads if ad.creative_image][:6],'advertiser_banners':banners[:6],'query':request.GET.get('q','')})
 
 
@@ -744,10 +745,12 @@ def chat_room(request, conv_id, **_):
     )
     UserNotification.objects.filter(user=me,link=f'/messages/{conv.pk}/',is_read=False).update(is_read=True)
     sidebar = _sidebar_data(me)
-    msgs    = conv.messages.select_related('sender').order_by('sent_at')
+    from .product_chat import referenced_product
+    inquiry = referenced_product(request.GET['product'], [conv.other_user(me).pk]) if request.GET.get('product') else None
+    msgs = conv.messages.select_related('sender', 'product', 'product__shop__user').order_by('sent_at')
     return render(request, 'messages.html', {
         'conversations': sidebar,
-        'active_conv':   conv,
+        'active_conv':   conv, 'inquiry_product': inquiry,
         'other':         conv.other_user(me),
         'msgs':          msgs,
         'total_unread':  sum(d['unread'] for d in sidebar),
@@ -776,8 +779,10 @@ def send_message(request):
     if msg_type in ('image','file') and not f:
         return JsonResponse({'ok':False,'error':'Choose an attachment first.'},status=400)
 
+    from .product_chat import referenced_product
+    product = referenced_product(request.POST['product_id'], [me.pk, other.pk]) if request.POST.get('product_id') else None
     msg = Message(conversation=conv, sender=me, receiver=other,
-                  msg_type=msg_type, content=content)
+                  msg_type=msg_type, content=content, product=product, product_name=product.name if product else '')
 
     if f:
         if f.size>10*1024*1024:
@@ -2393,5 +2398,10 @@ def start_conversation(request, user_id):
     other = get_object_or_404(User, pk=user_id, is_active=True)
     if other == request.user:
         return redirect('chat_list')
+    from .product_chat import referenced_product
+    product = referenced_product(request.GET['product'], [other.pk]) if request.GET.get('product') else None
     conv = _get_or_create_conv(request.user, other)
+    if product:
+        from django.urls import reverse
+        return redirect(reverse('chat_room', args=[conv.pk]) + '?product=' + str(product.pk))
     return redirect('chat_room', conv_id=conv.pk)

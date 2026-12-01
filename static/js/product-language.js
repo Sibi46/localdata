@@ -6,6 +6,10 @@
   const easy = document.querySelector('[data-easy-products]');
   const originalTitle = document.title;
   const tamil = {
+    'Add second photo':'இரண்டாவது படத்தைச் சேர்',
+    'Edit shop':'கடையைத் திருத்து',
+    'Name, photos & address':'பெயர், படங்கள் மற்றும் முகவரி',
+    'Call shop':'கடைக்கு அழை',
     'Share shop & QR code':'கடையைப் பகிர் & QR குறியீடு',
     'Share your shop':'உங்கள் கடையைப் பகிருங்கள்',
     'Share shop':'கடையைப் பகிர்',

@@ -174,10 +174,10 @@
           };
           box.append(crop);
         }
-        if (!busy && entry.status !== 'published' && entry.photos.length > 1) {
+        if (!busy && entry.status !== 'published' && entry.photos.length > 0) {
           const remove = node('button', '×'); remove.type = 'button';
           remove.setAttribute('aria-label', t('Remove image {number}', {number: position + 1}));
-          remove.onclick = () => { entry.photos.splice(position, 1); save(); render(); }; box.append(remove);
+          remove.onclick = () => { entry.photos.splice(position, 1); if (!entry.photos.length) entries = entries.filter(item => item !== entry); save(); render(); }; box.append(remove);
         }
         photos.append(box);
       });
@@ -191,9 +191,12 @@
       salePreview.dataset.entryPricePreview = ''; salePreview.setAttribute('aria-live','polite'); card.append(salePreview);
       card.append(node('p', t('Price is optional. Leave it blank if you prefer.'), 'easy-price-note'));
       if (entry.status !== 'published') {
-        const label = node('label', t('Add another photo ({number}/2)', {number: entry.photos.length}));
-        const extra = node('input'); extra.type = 'file'; extra.accept = picker.accept; extra.multiple = true;
-        extra.disabled = busy || entry.photos.length >= 2; label.append(extra); card.append(label);
+        const extra = node('input'); extra.type = 'file'; extra.accept = picker.accept; extra.multiple = false;
+        extra.hidden = true; extra.disabled = busy || entry.photos.length >= 2;
+        const addPhoto = node('button', '+', 'easy-add-photo'); addPhoto.type = 'button';
+        addPhoto.disabled = extra.disabled; addPhoto.setAttribute('aria-label', t('Add second photo'));
+        addPhoto.onclick = () => extra.click();
+        if (entry.photos.length < 2) photos.append(addPhoto, extra);
         extra.onchange = async () => {
           busy = true; render();
           try {

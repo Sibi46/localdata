@@ -5,3 +5,5 @@
 .easy-cards{grid-template-columns:1fr;max-width:620px;margin-inline:auto}.easy-card[hidden],.easy-footer button[hidden],form[data-entry-form][hidden]{display:none}.easy-intro li[aria-current=step]{background:#6042a6;color:#fff}.easy-sale-preview{margin:14px 0;padding:12px;border-radius:12px;background:#edf7f0;color:#20513a;font-weight:600}
 
 .easy-photo .easy-photo-crop{position:static;display:block;width:100%;height:auto;min-height:38px;margin-top:6px;border-radius:9px;padding:7px 5px;font:inherit;font-size:12px;cursor:pointer;background:#eee7fa;color:#272138}
+
+.easy-photo img{width:110px;height:110px}.easy-add-photo{height:110px;width:86px;border:2px dashed #b6c9db;border-radius:14px;background:#f0f6fc;font-size:36px;color:#346b9a;cursor:pointer;flex-shrink:0}.easy-photo>button:not(.easy-photo-crop){font-size:22px;width:30px;height:30px;line-height:1}.easy-photos{align-items:flex-start}

@@ -421,6 +421,9 @@ class Message(models.Model):
     msg_type  = models.CharField(max_length=20, choices=MSG_TYPES, default='text')
     content   = models.TextField(blank=True)
 
+    product = models.ForeignKey('Product', null=True, blank=True, on_delete=models.SET_NULL, related_name='inquiry_messages')
+    product_name = models.CharField(max_length=160, blank=True)
+
     # Attachment
     file      = models.FileField(upload_to='chat_files/%Y/%m/', blank=True, null=True)
     file_name = models.CharField(max_length=255, blank=True)

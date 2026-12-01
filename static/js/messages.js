@@ -18,6 +18,19 @@
   }));
   if(!root.dataset.conversation)return;
   const form=document.getElementById('msgForm');
+  const productContext=root.querySelector('[data-product-context]');
+  const productInput=form.querySelector('[name=product_id]');
+  root.addEventListener('click', event => {
+    const reply=event.target.closest('[data-product-reply]');
+    if (!reply) return;
+    productInput.value=reply.dataset.productReply;
+    productContext.querySelector('[data-product-context-name]').textContent=reply.dataset.productName;
+    productContext.hidden=false;
+    document.getElementById('msgText').focus();
+  });
+  root.querySelector('[data-product-context-clear]').addEventListener('click',()=>{
+    productInput.value=''; productContext.hidden=true;
+  });
   const text=document.getElementById('msgText');
   const send=document.getElementById('btnSend');
   const file=document.getElementById('fileInput');

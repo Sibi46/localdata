@@ -9,7 +9,10 @@
     const mark=menu.querySelector('[data-notification-mark]');
     const csrf=mark.querySelector('[name=csrfmiddlewaretoken]').value;
     let busy=false;
-    const close=() => {panel.hidden=true;toggle.setAttribute('aria-expanded','false');};
+    let oldOverflow='';
+    const close=() => {if(panel.open)panel.close();panel.hidden=true;toggle.setAttribute('aria-expanded','false');};
+    panel.addEventListener('close',()=>{panel.hidden=true;toggle.setAttribute('aria-expanded','false');document.body.style.overflow=oldOverflow;});
+    panel.addEventListener('click',event=>{if(event.target===panel){const rect=panel.getBoundingClientRect();if(event.clientX<rect.left||event.clientX>rect.right||event.clientY<rect.top||event.clientY>rect.bottom)close();}});
     const updateCount=value => {
       count.hidden=!value;count.textContent=value>99?'99+':value;
       toggle.setAttribute('aria-label',value?`Notifications, ${value} unread`:'Notifications');
@@ -42,10 +45,9 @@
     }
     toggle.addEventListener('click',() => {
       if (!panel.hidden) return close();
-      const bounds=toggle.getBoundingClientRect();
-      panel.style.top=`${Math.min(bounds.bottom+12,window.innerHeight-150)}px`;
-      panel.style.right=`${Math.max(14,window.innerWidth-bounds.right)}px`;
-      panel.hidden=false;toggle.setAttribute('aria-expanded','true');refresh();
+      oldOverflow=document.body.style.overflow;
+      panel.hidden=false;panel.showModal();document.body.style.overflow='hidden';
+      toggle.setAttribute('aria-expanded','true');refresh();
     });
     menu.querySelector('[data-notification-close]').addEventListener('click',()=>{close();toggle.focus();});
     document.addEventListener('click',event=>{if(!menu.contains(event.target))close();});

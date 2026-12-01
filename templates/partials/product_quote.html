@@ -1,0 +1,3 @@
+{% if msg.product_name %}<div class="chat-product-quote" data-product-content>
+{% if msg.product and msg.product.is_active and msg.product.shop.user.is_active %}<a href="{{ msg.product.get_absolute_url }}">{% if msg.product.image %}<img src="{{ msg.product.image.url }}" alt="" loading="lazy">{% endif %}<span><small>About this product</small><strong>{{ msg.product_name }}</strong></span></a><button type="button" data-product-reply="{{ msg.product_id }}" data-product-name="{{ msg.product_name }}">Reply about this product</button>
+{% else %}<small>About this product</small><strong>{{ msg.product_name }}</strong><small>Product no longer available</small>{% endif %}</div>{% endif %}
