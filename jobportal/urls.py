@@ -30,6 +30,7 @@ from django.contrib.sitemaps import views as sitemap_views
 from .seo import SITEMAPS, robots, sitemap_index
 
 urlpatterns = [
+    path('super-admin/ads/<int:pk>/republish/', ad_removal.republish, name='admin_republish_ad'),
     path('super-admin/ads/<int:pk>/remove/', ad_removal.remove, name='admin_remove_ad'),
     path('search/suggestions/', search_suggestions.suggestions, name='search_suggestions'),
     path('shop/promote/', promotion_tools.plans, name='shop_promotion_plans'),
