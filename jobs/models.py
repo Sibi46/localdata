@@ -948,7 +948,7 @@ class AdSettings(models.Model):
 
 
 class AdPost(models.Model):
-    STATUS = [('pending', 'Pending'), ('approved', 'Approved'), ('rejected', 'Rejected')]
+    STATUS = [('pending', 'Pending'), ('approved', 'Approved'), ('rejected', 'Rejected'), ('removed', 'Removed')]
     AD_TYPES = [('shop', 'Shop promotion'), ('product', 'Product promotion'), ('offer', 'Offer promotion')]
     PLACEMENTS = [('home', 'Home page'), ('products', 'Products page'), ('both', 'Home + Products pages')]
     placement = models.CharField(max_length=12, choices=PLACEMENTS, default='home')
