@@ -950,6 +950,8 @@ class AdSettings(models.Model):
 class AdPost(models.Model):
     STATUS = [('pending', 'Pending'), ('approved', 'Approved'), ('rejected', 'Rejected')]
     AD_TYPES = [('shop', 'Shop promotion'), ('product', 'Product promotion'), ('offer', 'Offer promotion')]
+    PLACEMENTS = [('home', 'Home page'), ('products', 'Products page'), ('both', 'Home + Products pages')]
+    placement = models.CharField(max_length=12, choices=PLACEMENTS, default='home')
     ad_type = models.CharField(max_length=20, choices=AD_TYPES, default='shop')
     title = models.CharField(max_length=160, blank=True)
     contact_name = models.CharField(max_length=100, blank=True)

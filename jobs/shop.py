@@ -44,9 +44,19 @@ def product_list(request, food_mode=False):
     products = products.annotate(current_price=ExpressionWrapper(F('price') * (Value(100) - F('discount_percent')) / Value(100.0), output_field=DecimalField(max_digits=12, decimal_places=2)))
     ordering = {'price_low': [F('current_price').asc(nulls_last=True), '-pk'], 'price_high': [F('current_price').desc(nulls_last=True), '-pk']}.get(sort, ['-created_at', '-pk'])
     page = Paginator(products.order_by(*ordering), 24).get_page(request.GET.get('page'))
+    product_page_ads = []
+    if not food_mode:
+        from .models import AdPost
+        from django.utils import timezone
+        today = timezone.localdate()
+        ads = AdPost.objects.filter(status='approved', user__is_active=True, placement__in=['products','both']).exclude(creative_image='').filter(Q(starts_at__isnull=True)|Q(starts_at__lte=today)).filter(Q(expires_at__isnull=True)|Q(expires_at__gte=today))
+        if pincode:
+            ads = ads.filter(Q(pincode='')|Q(pincode=pincode))
+        product_page_ads = list(ads.order_by('?')[:6])
+        AdPost.objects.filter(pk__in=[ad.pk for ad in product_page_ads]).update(views=F('views')+1)
     return render(request, 'shop/products.html', {'products': page, 'query': query, 'category': category, 'sort': sort,
                   'matching_shops': shops[:24] if food_mode else shops[:6] if query else [], 'product_count': page.paginator.count,
-                  'food_mode': food_mode,
+                  'food_mode': food_mode, 'product_page_ads': product_page_ads,
                   'owns_shop': request.user.is_authenticated and CompanyProfile.objects.filter(user=request.user, user__is_active=True).exists()})
 
 

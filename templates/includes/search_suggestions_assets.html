@@ -1,0 +1,1 @@
+{% if request.user.is_authenticated %}{% load static %}<link rel="stylesheet" href="{% static 'css/search-suggestions.css' %}?v=1"><script src="{% static 'js/search-suggestions.js' %}?v=1" data-suggestions-url="{% url 'search_suggestions' %}" defer></script>{% endif %}

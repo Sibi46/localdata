@@ -6,6 +6,20 @@
   const easy = document.querySelector('[data-easy-products]');
   const originalTitle = document.title;
   const tamil = {
+    'Promote your shop':'உங்கள் கடையை விளம்பரப்படுத்துங்கள்',
+    'View promotion prices':'விளம்பரக் கட்டணங்களைப் பார்க்க',
+    'Promote your product · Get more customers':'உங்கள் பொருளை விளம்பரப்படுத்தி மேலும் வாடிக்கையாளர்களைப் பெறுங்கள்',
+    'Service':'சேவை',
+    'Duration':'கால அளவு',
+    'Basic plan':'அடிப்படைத் திட்டம்',
+    'Shop registration + 20 products + QR':'கடைப் பதிவு + 20 பொருட்கள் + QR',
+    'Featured shop in selected area rotation':'தேர்ந்தெடுத்த பகுதியில் மாறிமாறிக் காட்டப்படும் சிறப்புக் கடை',
+    'Featured products: up to 3 products':'சிறப்புப் பொருட்கள்: அதிகபட்சம் 3 பொருட்கள்',
+    'Products page banner':'பொருட்கள் பக்க விளம்பரம்',
+    'Home page banner':'முகப்புப் பக்க விளம்பரம்',
+    'Home + Products page banner':'முகப்பு + பொருட்கள் பக்க விளம்பரம்',
+    'Increase product limit to 50 total':'மொத்தம் 50 பொருட்கள் வரை சேர்க்க',
+    'Increase product limit to 100 total':'மொத்தம் 100 பொருட்கள் வரை சேர்க்க',
     'Add second photo':'இரண்டாவது படத்தைச் சேர்',
     'Edit shop':'கடையைத் திருத்து',
     'Name, photos & address':'பெயர், படங்கள் மற்றும் முகவரி',

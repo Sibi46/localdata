@@ -17,7 +17,7 @@
 
   {% if not request.user.is_authenticated %}<script src="{% static 'js/home-registration.js' %}?v=5" defer></script>{% endif %}
   <script src="{% static 'js/home-local.js' %}?v=1" defer></script>
-<link rel="stylesheet" href="{% static 'css/account-onboarding.css' %}?v=2"><script src="{% static 'js/area-names.js' %}?v=2" defer></script><link rel="stylesheet" href="{% static 'css/home-greeting.css' %}?v=2">{% include 'includes/brand_rotation_assets.html' %}{% include 'includes/shop_category_assets.html' %}</head>
+<link rel="stylesheet" href="{% static 'css/account-onboarding.css' %}?v=2"><script src="{% static 'js/area-names.js' %}?v=2" defer></script><link rel="stylesheet" href="{% static 'css/home-greeting.css' %}?v=2">{% include 'includes/brand_rotation_assets.html' %}{% include 'includes/shop_category_assets.html' %}{% include 'includes/search_suggestions_assets.html' %}</head>
 <body class="studio-home market-home" data-home-language data-home-language-scope>
 <a class="skip-link" href="#main">Skip to content</a>
 <header class="site-header">

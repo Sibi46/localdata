@@ -44,7 +44,7 @@ def home(request):
         products=products.filter(shop__user__pincode=area)
         businesses=businesses.filter(user__pincode=area)
     today=timezone.localdate()
-    live_ads=list(AdPost.objects.filter(status='approved',user__is_active=True).filter(Q(expires_at__isnull=True)|Q(expires_at__gte=today)).filter(Q(starts_at__isnull=True)|Q(starts_at__lte=today))[:60])
+    live_ads=list(AdPost.objects.filter(status='approved',user__is_active=True,placement__in=['home','both']).filter(Q(expires_at__isnull=True)|Q(expires_at__gte=today)).filter(Q(starts_at__isnull=True)|Q(starts_at__lte=today))[:60])
     random.shuffle(live_ads)
     live_ads=live_ads[:12]
     AdPost.objects.filter(pk__in=[ad.pk for ad in live_ads]).update(views=F('views')+1)
