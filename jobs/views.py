@@ -36,6 +36,7 @@ def home(request):
     from .account import selected_area
     from .shop import public_products
     from .catalog_highlights import home_selection
+    from .shop_controls import ordered_shops
     import random
     area=selected_area(request)
     products=public_products()
@@ -50,7 +51,7 @@ def home(request):
     AdPost.objects.filter(pk__in=[ad.pk for ad in live_ads]).update(views=F('views')+1)
     banners=Advertiser.objects.filter(status='approved').exclude(banner_image='').exclude(banner_image__isnull=True)
     from jobportal.seo import metadata
-    return render(request,'index.html',{'seo':metadata(request),'home_products':home_selection(products),'business_logos':businesses.order_by('-pk')[:12],
+    return render(request,'index.html',{'seo':metadata(request),'home_products':home_selection(products),'business_logos':ordered_shops(businesses, ['-pk'])[:12],
         'live_ads':live_ads,'homepage_ads':[ad for ad in live_ads if ad.creative_image][:6],'advertiser_banners':banners[:6],'query':request.GET.get('q','')})
 
 
@@ -302,13 +303,18 @@ def business_list(request):
     businesses = businesses.annotate(review_count=Count('reviews', distinct=True), average_rating=Avg('reviews__rating'),
         recent_reviews=Count('reviews', filter=Q(reviews__created_at__gte=timezone.now() - timedelta(days=30)), distinct=True), follower_count=Count('followers', distinct=True), product_count=Count('products', filter=Q(products__is_active=True), distinct=True))
     sort = request.GET.get('sort', 'name')
-    ordering = {'popular': ['-review_count', '-average_rating', 'company_name'],
+    ordering = {'alphabetical': ['company_name', 'pk'], 'popular': ['-review_count', '-average_rating', 'company_name'],
                 'trending': ['-recent_reviews', '-average_rating', 'company_name'],
                 'rating': ['-average_rating', '-review_count', 'company_name']}.get(sort, ['company_name'])
+    if sort not in {'popular', 'trending', 'rating', 'alphabetical'}:
+        from .shop_controls import ordered_shops
+        businesses = ordered_shops(businesses, ['company_name', 'pk'])
+    else:
+        businesses = businesses.order_by(*ordering)
     return render(request, 'business_list.html', {
         'sort': sort, 'following_only': following_only,
         'followed_business_ids': set(BusinessFollow.objects.filter(user=request.user).values_list('company_id', flat=True)) if request.user.is_authenticated else set(),
-        'businesses': Paginator(businesses.order_by(*ordering), 30).get_page(request.GET.get('page')),
+        'businesses': Paginator(businesses, 30).get_page(request.GET.get('page')),
         'pincode': pincode, 'query': query,
     })
 

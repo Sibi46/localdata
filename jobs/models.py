@@ -126,6 +126,7 @@ class CompanyProfile(models.Model):
     PRODUCT_ACCESS_STATUS = [('', 'No request'), ('pending', 'Waiting for review'), ('approved', 'Approved'), ('declined', 'Changes requested')]
     user         = models.OneToOneField(User, on_delete=models.CASCADE, related_name='company')
     company_name = models.CharField(max_length=200)
+    display_priority = models.PositiveIntegerField(default=0, db_index=True)
     description = models.TextField(blank=True, max_length=1000)
     industry     = models.CharField(max_length=100, blank=True)
     website      = models.URLField(blank=True)
@@ -1177,3 +1178,14 @@ class SiteIncident(models.Model):
     last_seen = models.DateTimeField(db_index=True)
     resolved_at = models.DateTimeField(null=True, blank=True, db_index=True)
     resolved_by = models.ForeignKey(User, null=True, blank=True, on_delete=models.SET_NULL)
+
+
+class ShopCallVisit(models.Model):
+    shop = models.ForeignKey(CompanyProfile, on_delete=models.CASCADE, related_name='call_visits')
+    viewer = models.ForeignKey(User, on_delete=models.CASCADE, related_name='shop_call_visits')
+    click_count = models.PositiveIntegerField(default=1)
+    first_clicked = models.DateTimeField(auto_now_add=True)
+    last_clicked = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=['shop', 'viewer'], name='one_call_visit_per_shop_member')]

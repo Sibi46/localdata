@@ -126,11 +126,15 @@ def shop_detail(request, pk):
     return render(request,'pilot_admin/shop_detail.html',shop_detail_context(company))
 
 
-def shop_detail_context(company,access_form=None):
+def shop_detail_context(company,access_form=None,priority_form=None):
     from .product_access import ProductAccessReviewForm
     if access_form is None:
         access_form=ProductAccessReviewForm(initial={'decision':'approve','product_limit':max(company.requested_product_limit or company.product_limit+5,company.product_limit+1)})
+    from .shop_controls import ShopOrderForm, call_totals
+    if priority_form is None:
+        priority_form = ShopOrderForm(initial={'display_priority': company.display_priority})
     return {
+        'priority_form': priority_form, 'call_stats': call_totals(company),
         'company': company, 'owner': company.user,
         'products': company.products.prefetch_related('images').all(),
         'product_count':company.products.count(),'access_form':access_form,

@@ -9,6 +9,7 @@ from jobs import shop
 from jobs import simple_accounts
 from jobs import pilot_admin
 from jobs import ad_applications
+from jobs import shop_controls
 from jobs import ad_removal
 from jobs import search_suggestions
 from jobs import promotion_tools
@@ -30,6 +31,9 @@ from django.contrib.sitemaps import views as sitemap_views
 from .seo import SITEMAPS, robots, sitemap_index
 
 urlpatterns = [
+    path('super-admin/shops/<int:pk>/order/', shop_controls.update_order, name='admin_shop_order'),
+    path('super-admin/shop-calls/', shop_controls.call_report, name='admin_shop_calls'),
+    path('shops/<int:pk>/call-click/', shop_controls.call_click, name='shop_call_click'),
     path('super-admin/ads/<int:pk>/republish/', ad_removal.republish, name='admin_republish_ad'),
     path('super-admin/ads/<int:pk>/remove/', ad_removal.remove, name='admin_remove_ad'),
     path('search/suggestions/', search_suggestions.suggestions, name='search_suggestions'),
