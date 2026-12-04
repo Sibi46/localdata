@@ -5,6 +5,7 @@ window.LocalfromHomeTranslations = {
   'Beautiful finds. Nearby shops.':'அழகான பொருட்கள். அருகிலுள்ள கடைகள்.',
   'Explore shops':'கடைகளைப் பாருங்கள்',
   'View shop':'கடையைப் பார்',
+  'Offers available':'சலுகைகள் உள்ளன',
   'Products coming soon':'விரைவில் பொருட்கள் சேர்க்கப்படும்',
   'Dress':'ஆடை', 'Appliance':'வீட்டு உபயோகச் சாதனங்கள்',
   'Bike accessories':'பைக் உபகரணங்கள்', 'Gifts':'பரிசுப் பொருட்கள்', 'Kitchenware':'சமையலறைப் பொருட்கள்', 'Sports':'விளையாட்டுப் பொருட்கள்', 'Furniture':'மரச்சாமான்கள்', 'Watches & sunglasses':'கைக்கடிகாரங்கள் மற்றும் குளிர்கண்ணாடிகள்', 'Beauty':'அழகுப் பொருட்கள்', 'Toys':'பொம்மைகள்', 'Electrical items':'மின்சாதனப் பொருட்கள்', 'Washing machines':'துணி துவைக்கும் இயந்திரங்கள்', 'Travel luggage':'பயணப் பெட்டிகள்',
