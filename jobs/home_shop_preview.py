@@ -12,8 +12,8 @@ def nearby_shops(shops):
         business_name=OuterRef('company_name'), is_active=True).filter(
         Q(valid_until__isnull=True) | Q(valid_until__gte=timezone.localdate()))
     shops = ordered_shops(shops.annotate(has_products=Exists(products),
-        has_live_offers=Exists(offers)), ['-pk'])
-    return shops.order_by('-has_products', *shops.query.order_by)
+        has_live_offers=Exists(offers)), ['-has_products', '-pk'])
+    return shops
 
 
 def with_product_previews(shops):

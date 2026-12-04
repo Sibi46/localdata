@@ -52,11 +52,11 @@ class NearbyShopPreviewTests(TestCase):
         second = next(s for s in response.context['business_logos'] if s.pk == self.second.pk)
         self.assertEqual(second.preview_products, [])
 
-    def test_product_shops_precede_even_prioritized_empty_shops(self):
+    def test_admin_priority_precedes_automatic_product_order(self):
         self.first.products.update(is_active=False)
         self.client.force_login(self.viewer)
         shops = list(self.client.get('/').context['business_logos'])
-        self.assertEqual([s.pk for s in shops], [self.second.pk, self.first.pk])
+        self.assertEqual([s.pk for s in shops], [self.first.pk, self.second.pk])
 
     def test_badge_only_for_active_unexpired_owned_shop_offer(self):
         offer = LocalOffer.objects.create(owner=self.owner, business_name=self.first.company_name,
@@ -78,3 +78,23 @@ class NearbyShopPreviewTests(TestCase):
         offer.business_name = 'Another merchant'
         offer.save()
         self.assertNotContains(self.client.get('/'), 'home-shop-offer-badge')
+
+    def test_unranked_product_shops_precede_empty_shops(self):
+        self.first.display_priority = 0
+        self.first.save(update_fields=['display_priority'])
+        self.second.products.update(is_active=False)
+        self.client.force_login(self.viewer)
+        shops = list(self.client.get('/').context['business_logos'])
+        self.assertEqual([s.pk for s in shops], [self.first.pk, self.second.pk])
+
+    def test_saved_admin_order_is_reflected_on_home(self):
+        admin = User.objects.create_user('teal-admin', admin_role='super_admin')
+        self.client.force_login(admin)
+        response = self.client.post(reverse('admin_shop_order', args=[self.second.pk]),
+                                    {'display_priority': 1})
+        self.assertEqual(response.status_code, 302)
+        self.client.post(reverse('admin_shop_order', args=[self.first.pk]),
+                         {'display_priority': 2})
+        self.client.force_login(self.viewer)
+        shops = list(self.client.get('/').context['business_logos'])
+        self.assertEqual([s.pk for s in shops], [self.second.pk, self.first.pk])
