@@ -37,6 +37,7 @@ def home(request):
     from .shop import public_products
     from .catalog_highlights import home_selection
     from .shop_controls import ordered_shops
+    from .home_shop_preview import with_product_previews
     import random
     area=selected_area(request)
     products=public_products()
@@ -51,7 +52,7 @@ def home(request):
     AdPost.objects.filter(pk__in=[ad.pk for ad in live_ads]).update(views=F('views')+1)
     banners=Advertiser.objects.filter(status='approved').exclude(banner_image='').exclude(banner_image__isnull=True)
     from jobportal.seo import metadata
-    return render(request,'index.html',{'seo':metadata(request),'home_products':home_selection(products),'business_logos':ordered_shops(businesses, ['-pk'])[:12],
+    return render(request,'index.html',{'seo':metadata(request),'home_products':home_selection(products),'business_logos':with_product_previews(ordered_shops(businesses, ['-pk'])[:12]),
         'live_ads':live_ads,'homepage_ads':[ad for ad in live_ads if ad.creative_image][:6],'advertiser_banners':banners[:6],'query':request.GET.get('q','')})
 
 
