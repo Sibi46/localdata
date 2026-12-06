@@ -186,7 +186,7 @@ a{text-decoration:none;color:inherit}
       <p class="ab-p">Create a personal account, then register your business using the same account. Add your shop logo, banner, products and offers, and manage your shop from your dashboard.</p>
       <p class="ab-p">Your first 20 products are free, with up to 2 images per product. Need more product slots? Contact the LOCALFROM admin to request a higher allowance.</p>
       <p class="ab-p">You can also apply to advertise your business. Ad applications go through admin review. Shop offers publish immediately.</p>
-      <a href="{% if request.user.is_authenticated %}{% url 'business_create' %}{% else %}{% url 'register' %}{% endif %}" class="cta-btn" style="margin-top:20px;background:#b49aff;color:#17171f">Register your shop &rarr;</a>
+      <a href="{% if request.user.company %}{% url 'employer_dashboard' %}{% elif request.user.is_authenticated %}{% url 'business_create' %}{% else %}{% url 'register' %}{% endif %}" class="cta-btn" style="margin-top:20px;background:#b49aff;color:#17171f">{% if request.user.company %}My shop{% else %}Register your shop{% endif %} &rarr;</a>
     </div>
     <div class="platform-card pc-blue">
       <h3 class="platform-name">A simple start</h3>

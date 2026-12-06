@@ -151,7 +151,6 @@ class BusinessForm(forms.Form):
     directory_entry=forms.IntegerField(required=False,widget=forms.HiddenInput)
     owner_name=forms.CharField(label='Owner name',disabled=True,required=False)
     phone=forms.CharField(label='Registered phone number',disabled=True,required=False,help_text='Your shop uses your personal account phone and password.')
-    account_type = forms.ChoiceField(label='Account type', choices=[('shop', 'Shop'), ('company', 'Business')])
     name = forms.CharField(label='Shop name', max_length=150)
     category = ShopCategoriesField(label='Shop categories', max_length=100, required=False, widget=ShopCategoryInput(attrs={'placeholder': 'Choose Food, Restaurant, Bakery, Clothing...'}), help_text='Choose up to 5 categories or add your own. Food categories also appear on the Food page.')
     pincode = forms.RegexField(r'^[1-9][0-9]{5}$', label='Pincode', widget=forms.TextInput(attrs={'inputmode': 'numeric', 'maxlength': '6','data-account-pincode':''}))
@@ -190,7 +189,7 @@ class BusinessForm(forms.Form):
 def business_create(request):
     if CompanyProfile.objects.filter(user=request.user).exists():
         return redirect('employer_dashboard')
-    form = BusinessForm(request.POST if request.method == 'POST' else None, request.FILES if request.method == 'POST' else None, user=request.user,initial={'owner_name':request.user.get_full_name() or request.user.username,'phone':request.user.phone,'account_type': 'company' if request.GET.get('type') == 'company' else 'shop', 'pincode': request.user.pincode, 'city': request.user.city})
+    form = BusinessForm(request.POST if request.method == 'POST' else None, request.FILES if request.method == 'POST' else None, user=request.user,initial={'owner_name':request.user.get_full_name() or request.user.username,'phone':request.user.phone,'pincode': request.user.pincode, 'city': request.user.city})
     if request.method == 'POST' and form.is_valid():
         with transaction.atomic():
             user = User.objects.select_for_update().get(pk=request.user.pk)
@@ -205,13 +204,21 @@ def business_create(request):
                         form.add_error(None,'This listed shop is no longer available. Please search again.')
                         return render(request,'accounts/business_create.html',{'form':form})
                     data['name']=entry.name
-                company = CompanyProfile.objects.create(user=user, company_name=data['name'], industry=data['category'], logo=data.get('logo'), banner_image=data.get('banner_image'))
+                # Older accounts can have a ShopProfile without a CompanyProfile.
+                # Reuse that row and its uploads when completing shop setup.
+                legacy_shop = ShopProfile.objects.filter(user=user).first()
+                company = CompanyProfile.objects.create(user=user, company_name=data['name'], industry=data['category'],
+                    logo=data.get('logo') or (legacy_shop.logo.name if legacy_shop else None),
+                    banner_image=data.get('banner_image') or (legacy_shop.banner_image.name if legacy_shop else None))
                 if entry:
                     entry.registered_shop=company
                     entry.save(update_fields=['registered_shop','updated_at'])
-                if data['account_type'] == 'shop':
-                    ShopProfile.objects.create(user=user, shop_name=data['name'], shop_type=data['category'], owner_name=user.get_full_name()[:100], logo=company.logo.name, banner_image=company.banner_image.name)
-                user.user_type = data['account_type']
+                ShopProfile.objects.update_or_create(user=user, defaults={
+                    'shop_name': data['name'], 'shop_type': data['category'],
+                    'owner_name': user.get_full_name()[:100],
+                    'logo': company.logo.name, 'banner_image': company.banner_image.name,
+                })
+                user.user_type = 'shop'
                 user.pincode, user.city, user.address = data['pincode'], data['city'], data['address']
                 user.save(update_fields=['user_type', 'pincode', 'city', 'address'])
                 request.session['active_pincode']=user.pincode

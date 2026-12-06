@@ -6,7 +6,7 @@
   <a href="/">Home</a><h1 style="margin:20px 0">Advertise your business</h1>
   <p>Register your business to promote local offers and reach customers near you.</p>
   <div style="display:flex;gap:16px;flex-wrap:wrap;margin:24px 0">
-    <a href="/register/?type=company" class="btn-signin" style="padding:14px">Register Your Business</a>
+    {% if request.user.company %}<a href="{% url 'employer_dashboard' %}" class="btn-signin" style="padding:14px">My shop</a>{% else %}<a href="{% if request.user.is_authenticated %}{% url 'business_create' %}{% else %}/register/?type=company{% endif %}" class="btn-signin" style="padding:14px">Register Your Business</a>{% endif %}
     <a href="/login/?next=/advertise/register/" style="padding:14px">Already registered? Sign in to advertise</a>
   </div>
   <a href="/businesses/">Browse registered businesses</a>

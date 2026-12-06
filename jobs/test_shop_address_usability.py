@@ -1,7 +1,7 @@
 from django.test import TestCase
 from django.urls import reverse
 
-from .models import CompanyProfile, User
+from .models import CompanyProfile, ShopProfile, User
 
 
 class ShopAddressUsabilityTests(TestCase):
@@ -45,3 +45,62 @@ class ShopAddressUsabilityTests(TestCase):
             self.assertEqual(response.status_code, 302)
             self.owner.refresh_from_db()
             self.assertEqual(self.owner.address, address)
+
+    def test_existing_legacy_shop_is_reused_without_duplicate_error(self):
+        legacy = ShopProfile.objects.create(user=self.owner, shop_name='Old shop',
+            logo='business_logos/existing.jpg', banner_image='business_banners/existing.jpg',
+            website='https://example.com')
+        self.assertEqual(self.create_shop().status_code, 302)
+        legacy.refresh_from_db()
+        company = CompanyProfile.objects.get(user=self.owner)
+        self.assertEqual(ShopProfile.objects.filter(user=self.owner).count(), 1)
+        self.assertEqual(legacy.shop_name, company.company_name)
+        self.assertEqual(legacy.logo.name, company.logo.name)
+        self.assertEqual(company.logo.name, 'business_logos/existing.jpg')
+        self.assertEqual(company.banner_image.name, 'business_banners/existing.jpg')
+        self.assertEqual(legacy.website, 'https://example.com')
+        # A repeated submit redirects without creating or overwriting another shop.
+        self.assertEqual(self.create_shop().status_code, 302)
+        self.assertEqual(CompanyProfile.objects.filter(user=self.owner).count(), 1)
+        self.assertEqual(ShopProfile.objects.filter(user=self.owner).count(), 1)
+
+    def test_shop_creation_links_disappear_after_registration(self):
+        for path in ['/', '/businesses/', reverse('personal_account')]:
+            self.assertContains(self.client.get(path), reverse('business_create'))
+        self.assertEqual(self.create_shop().status_code, 302)
+        for path in ['/', '/businesses/', reverse('personal_account')]:
+            page = self.client.get(path)
+            self.assertNotContains(page, reverse('business_create'))
+            self.assertNotContains(page, '/register/?type=shop')
+            self.assertNotContains(page, '/register/?type=company')
+            self.assertContains(page, reverse('employer_dashboard'))
+        self.assertRedirects(self.client.get(reverse('business_create')),
+                             reverse('employer_dashboard'), fetch_redirect_response=False)
+        self.assertRedirects(self.create_shop(), reverse('employer_dashboard'),
+                             fetch_redirect_response=False)
+        self.assertEqual(CompanyProfile.objects.filter(user=self.owner).count(), 1)
+        self.assertEqual(ShopProfile.objects.filter(user=self.owner).count(), 1)
+
+    def test_single_shop_flow_has_no_account_type_selector(self):
+        page = self.client.get(reverse('business_create') + '?type=company')
+        self.assertNotContains(page, 'name="account_type"')
+        self.assertContains(page, 'Create your shop')
+        response = self.client.post(reverse('business_create'), {
+            'name': 'Single flow shop', 'category': 'Food',
+            'pincode': '604408', 'city': 'Vandavasi',
+        })
+        self.assertEqual(response.status_code, 302)
+        self.owner.refresh_from_db()
+        self.assertEqual(self.owner.user_type, 'shop')
+        self.assertEqual(ShopProfile.objects.get(user=self.owner).shop_name, 'Single flow shop')
+        self.assertTrue(CompanyProfile.objects.filter(user=self.owner).exists())
+
+    def test_old_company_form_submission_uses_same_shop_flow(self):
+        response = self.client.post(reverse('business_create'), {
+            'account_type': 'company', 'name': 'Old form shop',
+            'pincode': '604408', 'city': 'Vandavasi',
+        })
+        self.assertEqual(response.status_code, 302)
+        self.owner.refresh_from_db()
+        self.assertEqual(self.owner.user_type, 'shop')
+        self.assertEqual(ShopProfile.objects.filter(user=self.owner).count(), 1)
