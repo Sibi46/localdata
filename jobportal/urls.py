@@ -124,6 +124,7 @@ urlpatterns = [
     path('analytics/collect/promotions/', promotion_metrics.collect, name='promotion_collect'),
     path('shop/products/easy/publish/', quick_products.publish, name='product_easy_publish'),
     path('shop/products/<int:pk>/edit/', shop.product_form, name='product_edit'),
+    path('shop/products/<int:pk>/visibility/', shop.product_visibility, name='product_visibility'),
     path('shop/products/<int:pk>/delete/', shop.product_delete, name='product_delete'),
     path('shop/videos/add/', shop.video_form, name='shop_video_add'),
     path('shop/videos/<int:pk>/edit/', shop.video_form, name='shop_video_edit'),

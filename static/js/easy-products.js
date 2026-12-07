@@ -13,6 +13,11 @@
   const feedback = $('[data-feedback]'), draftStatus = $('[data-draft-status]');
   const draftKey = `${root.dataset.owner}:${root.dataset.shop}`;
   const MAX_PRODUCTS = 20, MAX_IMAGE = 5 * 1024 * 1024;
+  function csrfToken() {
+    // Signing in on another tab rotates the cookie; a restored form can be old.
+    const cookie = document.cookie.split(';').map(item => item.trim()).find(item => item.startsWith('csrftoken='));
+    return cookie ? decodeURIComponent(cookie.slice('csrftoken='.length)) : form.querySelector('[name=csrfmiddlewaretoken]').value;
+  }
   let activeIndex = 0;
   let entries = [], busy = false, db = null, saveQueue = Promise.resolve(), urls = [];
   let remaining = Number(root.dataset.remaining);
@@ -297,14 +302,21 @@
         entry.error = ''; entry.status = 'uploading'; activeIndex = entries.indexOf(entry); await save(); render();
         say('Uploading {number} / {total}… Keep this page open.', false, {number: completed + 1, total: pending.length});
         const data = new FormData();
-        data.set('csrfmiddlewaretoken', form.querySelector('[name=csrfmiddlewaretoken]').value);
+        const token = csrfToken();
+        data.set('csrfmiddlewaretoken', token);
         data.set('draft_id', entry.id); data.set('name', entry.name); data.set('price', entry.price);
         data.set('discount_percent', entry.discount || '0');
         entry.photos.forEach((photo, index) => data.append('images', photo, `view-${index + 1}.jpg`));
         try {
-          const response = await fetch(root.dataset.publishUrl, {method:'POST', body:data, credentials:'same-origin', headers:{Accept:'application/json'}});
-          if (response.redirected || !response.headers.get('content-type')?.includes('application/json')) {
+          const response = await fetch(root.dataset.publishUrl, {method:'POST', body:data, credentials:'same-origin', headers:{Accept:'application/json', 'X-CSRFToken':token}});
+          if (response.redirected || response.status === 401) {
             throw new Error('Session expired or upload interrupted. Check My products, sign in again, then return to this draft.');
+          }
+          if (response.status === 413) throw new Error('Photos are too large for this upload. Reduce the photo size and try again. Your draft is saved.');
+          if (!response.headers.get('content-type')?.includes('application/json')) {
+            if (response.status === 403) throw new Error('Security check failed. Reload this page and try again. Your draft is saved on this device.');
+            if (response.status >= 500) throw new Error('The server could not complete this upload. Check My products before retrying. Your draft is saved.');
+            throw new Error('Upload interrupted. Reload this page and check My products before retrying. Your draft is saved.');
           }
           const result = await response.json();
           if (!response.ok) {

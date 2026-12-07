@@ -342,15 +342,7 @@ def business_profile(request, company_id):
     owner = profile.user
     today = timezone.localdate()
     offers = LocalOffer.objects.filter(owner=owner, is_active=True).filter(Q(valid_until__isnull=True) | Q(valid_until__gte=today)).order_by('-created_at')
-    products = profile.products.filter(is_active=True)
-    page_number = request.GET.get('product_page')
-    selected_id = request.GET.get('product', '')
-    if selected_id.isascii() and selected_id.isdigit() and len(selected_id) < 19:
-        selected = products.filter(pk=selected_id).first()
-        if selected:
-            preceding = products.filter(Q(created_at__gt=selected.created_at) | Q(created_at=selected.created_at, pk__gt=selected.pk)).count()
-            page_number = preceding // 24 + 1
-    product_page = Paginator(products, 24).get_page(page_number)
+    products = profile.products.filter(is_active=True).select_related('shop', 'shop__user')
     reviews = profile.reviews.select_related('user')
     own_review = reviews.filter(user=request.user).first() if request.user.is_authenticated else None
     review_page = Paginator(reviews, 10).get_page(request.GET.get('review_page'))
@@ -358,7 +350,7 @@ def business_profile(request, company_id):
         review.badge_label = badge(review.user)
     return render(request, 'business_profile.html', {
         'profile': profile, 'owner': owner, 'user_type': owner.user_type,
-        'products': product_page, 'product_count': products.count(),
+        'products': products, 'product_count': products.count(),
         'offers': offers, 'offers_count': offers.count(),
         'gallery_images': BusinessGalleryImage.objects.filter(user=owner).order_by('-created_at'),
         'shop_videos': profile.videos.filter(is_published=True),

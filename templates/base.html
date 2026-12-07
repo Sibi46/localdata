@@ -5,7 +5,7 @@
 {% include 'includes/ga4.html' %}{% include 'includes/seo.html' %}
 <link rel="stylesheet" href="{% static 'css/style.css' %}?v=6"><link rel="stylesheet" href="/static/fontawesome/css/all.min.css">
 {% include 'includes/site_ui.html' %}{% block extra_css %}{% endblock %}
-</head><body>
+{% include 'includes/loading_assets.html' %}</head><body>
 {% block site_header %}{% include 'includes/account_header.html' %}{% endblock %}
 {% if request.path == '/businesses/' %}{% include 'includes/area_picker.html' %}{% endif %}
 {% if messages %}<div class="container" role="status" style="padding:16px">{% for message in messages %}<p class="alert alert-{{ message.tags }}">{{ message }}</p>{% endfor %}</div>{% endif %}

@@ -1,10 +1,10 @@
 """Public product discovery and owner-scoped shop management."""
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.core.paginator import Paginator
 from django.db import transaction
 from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
+from django.http import HttpResponseBadRequest
 from django.views.decorators.http import require_POST
 
 from .account import selected_area
@@ -43,7 +43,7 @@ def product_list(request, food_mode=False):
     from django.db.models import DecimalField, ExpressionWrapper, F, Value
     products = products.annotate(current_price=ExpressionWrapper(F('price') * (Value(100) - F('discount_percent')) / Value(100.0), output_field=DecimalField(max_digits=12, decimal_places=2)))
     ordering = {'price_low': [F('current_price').asc(nulls_last=True), '-pk'], 'price_high': [F('current_price').desc(nulls_last=True), '-pk']}.get(sort, ['-created_at', '-pk'])
-    page = Paginator(products.order_by(*ordering), 24).get_page(request.GET.get('page'))
+    products = products.order_by(*ordering)
     product_page_ads = []
     if not food_mode:
         from .models import AdPost
@@ -54,8 +54,8 @@ def product_list(request, food_mode=False):
             ads = ads.filter(Q(pincode='')|Q(pincode=pincode))
         product_page_ads = list(ads.order_by('?')[:6])
         AdPost.objects.filter(pk__in=[ad.pk for ad in product_page_ads]).update(views=F('views')+1)
-    return render(request, 'shop/products.html', {'products': page, 'query': query, 'category': category, 'sort': sort,
-                  'matching_shops': shops[:24] if food_mode else shops[:6] if query else [], 'product_count': page.paginator.count,
+    return render(request, 'shop/products.html', {'products': products, 'query': query, 'category': category, 'sort': sort,
+                  'matching_shops': shops[:24] if food_mode else shops[:6] if query else [], 'product_count': products.count(),
                   'food_mode': food_mode, 'product_page_ads': product_page_ads,
                   'owns_shop': request.user.is_authenticated and CompanyProfile.objects.filter(user=request.user, user__is_active=True).exists()})
 
@@ -107,6 +107,20 @@ def product_form(request, pk=None):
         return redirect('/employer/dashboard/#products')
     current_images = ([product.image] if product.image else []) + ([item.image for item in product.images.all()] if product.pk else [])
     return render(request, 'shop/manage_form.html', {'company': shop, 'form': form, 'kind': 'product', 'editing': bool(pk), 'current_images': current_images, 'form_title': 'Edit product' if pk else 'Add a product'})
+
+
+@login_required
+@require_POST
+def product_visibility(request, pk):
+    product = get_object_or_404(Product, pk=pk, shop=owner_shop(request))
+    state = request.POST.get('is_active')
+    if state not in ('0', '1'):
+        return HttpResponseBadRequest('Choose ON or OFF.')
+    # Set the desired state so a repeated request cannot flip it back.
+    Product.objects.filter(pk=product.pk).update(is_active=state == '1')
+    messages.success(request, 'Product is ON. Customers can see it.' if state == '1'
+                     else 'Product is OFF. Hidden from customers.')
+    return redirect('/employer/dashboard/#products')
 
 
 @login_required

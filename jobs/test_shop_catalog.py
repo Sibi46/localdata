@@ -133,7 +133,7 @@ class ShopCatalogTests(TemporaryMediaMixin, TestCase):
         self.assertEqual(offer.business_name, self.shop.company_name)
         self.assertTrue(offer.is_active)
 
-    def test_discounted_price_sort_and_selected_product_pagination(self):
+    def test_discounted_price_sort_and_full_shop_catalog(self):
         self.client.force_login(self.owner)
         older = self.product(name='Oldest coffee', price=Decimal('1000.00'), discount_percent=90)
         later = self.product(name='Regular coffee', price=Decimal('200.00'), discount_percent=0)
@@ -142,7 +142,12 @@ class ShopCatalogTests(TemporaryMediaMixin, TestCase):
         Product.objects.bulk_create([Product(shop=self.shop, name=f'Newer {number}', image='products/example.png', price=Decimal('20.00')) for number in range(30)])
         response = self.client.get(self.shop.get_absolute_url() + f'?product={older.pk}')
         self.assertContains(response, 'Oldest coffee')
-        self.assertEqual(response.context['products'].number, 2)
+        self.assertEqual(len(response.context['products']), 32)
+        self.assertNotContains(response, 'catalog-pagination')
+        listing = self.client.get('/products/?page=2')
+        self.assertEqual(len(listing.context['products']), 32)
+        self.assertContains(listing, 'Oldest coffee')
+        self.assertNotContains(listing, 'catalog-pagination')
 
     def test_offer_edit_and_legacy_post_publish_immediately(self):
         self.client.force_login(self.owner)

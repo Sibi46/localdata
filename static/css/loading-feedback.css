@@ -1,0 +1,15 @@
+.lf-loading[hidden],.lf-loading button[hidden]{display:none!important}
+.lf-loading{position:fixed;top:0;left:0;right:0;z-index:1100;pointer-events:none;font-family:inherit}
+.lf-loading-line{height:3px;background:#d7eee6;overflow:hidden}
+.lf-loading-line::after{content:"";display:block;height:100%;width:35%;background:#00766b;animation:lf-progress 1.2s ease-in-out infinite}
+.lf-loading-note{display:flex;align-items:center;gap:9px;width:fit-content;max-width:calc(100% - 32px);box-sizing:border-box;margin:12px auto;padding:10px 14px;background:#fff;color:#164b42;border:1px solid #dce9e3;border-radius:14px;box-shadow:0 4px 20px #123f3714;font-size:12px;line-height:1.5;pointer-events:auto}
+.lf-loading-mark{font-weight:700;white-space:nowrap}.lf-loading-message{max-width:290px}
+.lf-loading-note button{font:inherit;border:0;border-radius:8px;padding:6px 9px;background:#e6f3ec;color:#075b50;cursor:pointer}.lf-loading-note button:focus-visible{outline:2px solid #00766b;outline-offset:2px}
+.lf-loading-spinner,.lf-submit-pending::after{content:"";display:inline-block;width:13px;height:13px;flex-shrink:0;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:lf-spin .8s linear infinite}
+.lf-submit-pending{cursor:wait!important}.lf-submit-pending::after{margin-left:8px;vertical-align:middle}
+img.lf-image-pending{background:linear-gradient(100deg,#edf1ee 20%,#f9fbfa 40%,#edf1ee 60%);background-size:220% 100%;animation:lf-shimmer 1.5s ease-in-out infinite}
+@keyframes lf-progress{from{transform:translateX(-100%)}to{transform:translateX(390%)}}
+@keyframes lf-spin{to{transform:rotate(360deg)}}
+@keyframes lf-shimmer{from{background-position:100% 0}to{background-position:-100% 0}}
+@media(max-width:480px){.lf-loading-mark{display:none}.lf-loading-note{font-size:11px;gap:7px}}
+@media(prefers-reduced-motion:reduce){.lf-loading-line::after,.lf-loading-spinner,.lf-submit-pending::after,img.lf-image-pending{animation:none}.lf-loading-line::after{width:100%}}
