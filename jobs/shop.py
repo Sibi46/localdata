@@ -56,7 +56,7 @@ def product_list(request, food_mode=False):
         AdPost.objects.filter(pk__in=[ad.pk for ad in product_page_ads]).update(views=F('views')+1)
     return render(request, 'shop/products.html', {'products': products, 'query': query, 'category': category, 'sort': sort,
                   'matching_shops': shops[:24] if food_mode else shops[:6] if query else [], 'product_count': products.count(),
-                  'food_mode': food_mode, 'product_page_ads': product_page_ads,
+                  'food_mode': food_mode, 'product_page_ads': product_page_ads, 'compact_catalog': True,
                   'owns_shop': request.user.is_authenticated and CompanyProfile.objects.filter(user=request.user, user__is_active=True).exists()})
 
 

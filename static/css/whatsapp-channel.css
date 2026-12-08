@@ -1,0 +1,5 @@
+.whatsapp-channel{display:flex;align-items:center;gap:12px;padding:16px;margin:18px 0;background:#edf8f0;border:1px solid #cfe7d5;border-radius:15px;color:#17492d;box-sizing:border-box}
+.whatsapp-channel-icon{display:grid;place-items:center;flex-shrink:0;width:40px;height:40px;background:#d8f0df;border-radius:12px;font-size:25px;color:#197440}
+.whatsapp-channel>div{flex:1;min-width:0}.whatsapp-channel strong{font-size:14px}.whatsapp-channel>div>p{margin:4px 0 0;font-size:12px!important;line-height:1.6!important;color:#466850}
+.whatsapp-channel>a{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;box-sizing:border-box;padding:10px 14px;border-radius:11px;background:#176b3b;color:#fff;text-decoration:none;font-size:12px;font-weight:600;white-space:nowrap}.whatsapp-channel>a:focus-visible{outline:2px solid #176b3b;outline-offset:3px}
+@media(max-width:600px){.whatsapp-channel{flex-wrap:wrap;gap:10px;padding:14px}.whatsapp-channel>a{width:100%}}

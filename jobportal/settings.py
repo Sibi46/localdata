@@ -176,6 +176,7 @@ TEMPLATES = [
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
                 'jobs.context_processors.site_ads',
+                'jobs.context_processors.wishlist',
                 'jobs.error_monitor.indicator',
                 'jobportal.context_processors.site_branding',
                 'jobportal.seo.seo_context',
@@ -407,5 +408,6 @@ if paths_overlap(CHAT_PRIVATE_ROOT, MEDIA_ROOT) or paths_overlap(CHAT_PRIVATE_RO
     raise ImproperlyConfigured('CHAT_PRIVATE_ROOT must be outside public media and static roots.')
 
 LOCAL_FROM_INSTAGRAM_URL = "https://www.instagram.com/local_from97/"
+LOCAL_FROM_WHATSAPP_CHANNEL_URL = "https://whatsapp.com/channel/0029VbE0Yg8LCoX8iEy7vF1y"
 
 LOCAL_ANALYTICS_ENABLED = True

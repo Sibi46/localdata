@@ -40,6 +40,7 @@ def site_ads(request):
         show_follow_prompt=not preference or not preference['prompt_dismissed']
     return {
         'local_from_instagram_url':settings.LOCAL_FROM_INSTAGRAM_URL,
+        'local_from_whatsapp_channel_url':settings.LOCAL_FROM_WHATSAPP_CHANNEL_URL,
         'show_local_from_follow_prompt':show_follow_prompt,
         'notification_unread_count': request.user.notifications.filter(is_read=False).count() if request.user.is_authenticated else 0,
         'active_area': active_area, 'active_area_label':area_label,
@@ -53,3 +54,10 @@ def site_ads(request):
         'feature_query': request.GET.get('feature', '').strip() if request.path == '/' else '',
         'feature_matches': search_features(request.GET.get('feature', '')) if request.path == '/' else [],
     }
+
+
+def wishlist(request):
+    from .models import ProductWishlist
+    # Evaluates at most once per rendered page, only when hearts are rendered.
+    return {'wishlist_product_ids': ProductWishlist.objects.filter(user=request.user).values_list(
+        'product_id', flat=True) if request.user.is_authenticated else ()}

@@ -1,0 +1,7 @@
+{% load static %}{% if local_from_whatsapp_channel_url %}
+<link rel="stylesheet" href="{% static 'fontawesome/css/all.min.css' %}"><link rel="stylesheet" href="{% static 'css/whatsapp-channel.css' %}?v=1">
+<aside class="whatsapp-channel" aria-label="LocalFrom WhatsApp channel">
+  <span class="whatsapp-channel-icon" aria-hidden="true"><i class="fab fa-whatsapp"></i></span>
+  <div><strong>LocalFrom on WhatsApp</strong><p>Local updates in one place. Open the channel and tap Follow.</p></div>
+  <a href="{{ local_from_whatsapp_channel_url }}" target="_blank" rel="noopener noreferrer">Follow on WhatsApp <span aria-hidden="true">&rarr;</span></a>
+</aside>{% endif %}

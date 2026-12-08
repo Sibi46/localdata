@@ -139,6 +139,27 @@ class CompanyProfile(models.Model):
     product_access_status = models.CharField(max_length=12, choices=PRODUCT_ACCESS_STATUS, blank=True, default='')
     product_access_requested_at = models.DateTimeField(null=True, blank=True)
     product_access_note = models.TextField(blank=True)
+    latitude = models.DecimalField(max_digits=9, decimal_places=6, null=True, blank=True,
+                                   validators=[MinValueValidator(-90), MaxValueValidator(90)])
+    longitude = models.DecimalField(max_digits=9, decimal_places=6, null=True, blank=True,
+                                    validators=[MinValueValidator(-180), MaxValueValidator(180)])
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(condition=(models.Q(latitude__isnull=True, longitude__isnull=True) |
+                models.Q(latitude__isnull=False, longitude__isnull=False)), name='shop_coordinates_pair'),
+            models.CheckConstraint(condition=models.Q(latitude__gte=-90, latitude__lte=90), name='shop_latitude_range'),
+            models.CheckConstraint(condition=models.Q(longitude__gte=-180, longitude__lte=180), name='shop_longitude_range'),
+        ]
+
+    @property
+    def directions_url(self):
+        if self.latitude is None or self.longitude is None:
+            return ''
+        from urllib.parse import urlencode
+        return 'https://www.google.com/maps/dir/?' + urlencode({
+            'api': '1', 'destination': f'{self.latitude},{self.longitude}',
+        })
 
     def __str__(self):
         return self.company_name
@@ -1107,6 +1128,16 @@ class Product(models.Model):
 
     def __str__(self):
         return f'{self.name} — {self.shop.company_name}'
+
+
+class ProductWishlist(models.Model):
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='saved_products')
+    product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name='wishlist_entries')
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-created_at', '-pk']
+        constraints = [models.UniqueConstraint(fields=['user', 'product'], name='unique_user_product_wishlist')]
 
 
 class ProductImage(models.Model):

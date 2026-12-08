@@ -14,7 +14,7 @@ from django.views.decorators.http import require_http_methods
 from django.views.decorators.cache import never_cache
 from django.views.decorators.debug import sensitive_post_parameters
 
-from .models import CompanyProfile, ShopProfile, User
+from .models import CompanyProfile, ShopProfile, User, UserNotification
 from .otp_security import issue, verify, consume, demo_enabled, OTPError
 
 
@@ -221,6 +221,11 @@ def business_create(request):
                 user.user_type = 'shop'
                 user.pincode, user.city, user.address = data['pincode'], data['city'], data['address']
                 user.save(update_fields=['user_type', 'pincode', 'city', 'address'])
+                UserNotification.objects.create(
+                    user=user, title='Thank you for joining LocalFrom!',
+                    message='Your shop is ready. Add your products and share your shop link to reach nearby customers.',
+                    notif_type='success', link='/employer/dashboard/',
+                )
                 request.session['active_pincode']=user.pincode
         messages.success(request, 'Your shop dashboard is ready. Add your first product, offer, photo, or video.')
         return redirect('employer_dashboard')

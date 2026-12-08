@@ -1,0 +1,7 @@
+{% extends 'shop/base.html' %}{% block title %}My wishlist | LocalFrom{% endblock %}
+{% block content %}<section data-wishlist-page><div class="section-heading"><h1>My wishlist</h1><a class="text-link" href="{% url 'product_list' %}">Explore products</a></div>
+<p>Save products you like. Only you can see your wishlist.</p>
+<p class="wishlist-notice" data-wishlist-status role="status" aria-live="polite"></p>
+<div class="product-grid">{% for product in products %}{% include 'shop/product_card.html' %}{% endfor %}</div>
+<div class="market-empty wishlist-empty"{% if products %} hidden{% endif %}><i class="far fa-heart" aria-hidden="true"></i><h2>No saved products yet.</h2><p>Tap the heart on a product to save it here.</p><a class="button button-green" href="{% url 'product_list' %}">Explore products</a></div>
+</section>{% endblock %}

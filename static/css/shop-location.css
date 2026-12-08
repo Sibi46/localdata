@@ -1,0 +1,10 @@
+.shop-location-editor{max-width:760px;margin:12px auto 24px;padding:22px;background:#fff;border:1px solid #e0e6df;border-radius:18px}
+.shop-location-editor h1{font-size:26px;margin:18px 0 8px}.shop-location-editor p{line-height:1.65;margin:12px 0;overflow-wrap:anywhere}
+.shop-location-editor .shop-location-hint{font-size:12px;color:#53675c}
+#shop-location-map{height:360px;max-height:55vh;width:100%;margin:16px 0;border:1px solid #cbdcd3;border-radius:12px;z-index:0;background:#eef3ef}
+.shop-location-actions{display:flex;gap:10px;flex-wrap:wrap}.shop-location-coordinates{padding:12px;background:#f6f8f5;border-radius:10px;margin:14px 0}.shop-location-coordinates summary{cursor:pointer}.shop-location-coordinates input{display:block;width:100%;box-sizing:border-box;min-height:44px;padding:10px;border:1px solid #bbc9bf;border-radius:8px;font:inherit}.shop-location-editor .errorlist{color:#aa283c}
+.social-profile-actions .shop-directions{background:#e6f3ff;color:#155b98;border:1px solid #c8dfef;border-radius:12px;padding:11px 14px;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;min-height:44px;box-sizing:border-box;font-size:14px;font-weight:600}
+.shop-directions:focus-visible{outline:2px solid #255e9c;outline-offset:3px}
+.social-profile-actions{flex-wrap:wrap}
+@media(max-width:600px){.social-profile-actions .shop-directions{flex:0 0 100%;order:2}}
+@media(max-width:480px){.shop-location-editor{padding:16px}.shop-location-editor h1{font-size:23px}.shop-location-actions>*{flex:1}#shop-location-map{height:300px}}

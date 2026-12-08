@@ -1,0 +1,9 @@
+.product-card,.home-product-item{position:relative}
+.product-card>.wishlist-form,.product-card>.wishlist-guest,.home-product-item>.wishlist-form,.home-product-item>.wishlist-guest{position:absolute;right:9px;top:9px;z-index:3;margin:0}
+.wishlist-heart{display:inline-flex!important;align-items:center;justify-content:center;width:40px;height:40px;min-width:40px;min-height:40px;padding:0!important;border:1px solid #eadfe9;border-radius:50%;background:#ffffffed;color:#735b78;box-shadow:0 2px 8px #3922430d;cursor:pointer;font-size:18px;text-decoration:none}
+.wishlist-heart[aria-pressed="true"]{background:#ffe7f0;color:#bb2269;border-color:#f3b6cf}.wishlist-heart:disabled{cursor:wait;opacity:.65}.wishlist-heart:focus-visible{outline:2px solid #a02c78;outline-offset:3px}
+.wishlist-heart i{font-size:18px!important;pointer-events:none;color:inherit!important}
+.home-product-item>.wishlist-form,.home-product-item>.wishlist-guest{top:5px;right:5px}.home-product-item .wishlist-heart{width:32px;height:32px;min-width:32px;min-height:32px}.home-product-item .home-product-card .home-product-name{padding-right:23px}
+.product-detail-actions>.wishlist-form{margin:0}.product-detail-actions .wishlist-heart{width:44px;height:44px}
+.wishlist-empty[hidden]{display:none!important}.wishlist-notice{color:#8c295b;font-size:13px;line-height:1.6}
+.wishlist-toast{position:fixed;bottom:110px;left:50%;transform:translateX(-50%);z-index:150;max-width:calc(100% - 32px);box-sizing:border-box;padding:12px 18px;border:1px solid #edc5d9;border-radius:14px;background:#fff5fa;color:#7a2855;font-size:13px;box-shadow:0 3px 20px #3e19341c;pointer-events:none}.wishlist-toast:empty{display:none}

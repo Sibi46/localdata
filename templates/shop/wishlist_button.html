@@ -1,0 +1,7 @@
+{% if request.user.is_authenticated %}
+<form method="post" action="{% url 'wishlist_update' product.pk %}" class="wishlist-form" data-wishlist-form data-product="{{ product.pk }}">
+  {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+  <input type="hidden" name="saved" value="{% if product.pk in wishlist_product_ids %}0{% else %}1{% endif %}">
+  <button type="submit" class="wishlist-heart" aria-pressed="{% if product.pk in wishlist_product_ids %}true{% else %}false{% endif %}" aria-label="{% if product.pk in wishlist_product_ids %}Remove from wishlist{% else %}Save to wishlist{% endif %}"><i class="{% if product.pk in wishlist_product_ids %}fas{% else %}far{% endif %} fa-heart" aria-hidden="true"></i></button>
+</form>
+{% else %}<a class="wishlist-heart wishlist-guest" href="{% url 'login' %}?next={{ request.get_full_path|urlencode }}" aria-label="Sign in to save products"><i class="far fa-heart" aria-hidden="true"></i></a>{% endif %}

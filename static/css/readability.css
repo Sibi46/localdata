@@ -13,6 +13,14 @@ html body :is(.primary-shortcuts a,.mobile-nav a){font-size:13px!important;line-
 html body .mobile-nav a span{font-size:12px!important;line-height:1.4!important}
 html body :is(.discovery-search input,.market-header-search input,.catalog-search input){min-width:0}
 html body :is(.product-copy,.dashboard-product>div,.admin-record>div,.local-footer-contact){min-width:0}
+
+/* Prevent mobile focus zoom without disabling pinch-to-zoom accessibility. */
+@media(max-width:1024px),(pointer:coarse){
+  html body{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+  html body:is(.market-home,.market-page,.studio-theme) :is(input:not([type=checkbox]):not([type=radio]):not([type=submit]):not([type=button]),textarea,select),
+  html body :is(.auth-main,.auth-header) :is(input:not([type=checkbox]):not([type=radio]),textarea,select){font-size:16px!important;line-height:1.5!important;max-width:100%;box-sizing:border-box}
+  html body :is(a,button,input[type=submit]){touch-action:manipulation}
+}
 html body .item-actions{flex-wrap:wrap;gap:12px}
 html body .item-actions :is(a,button){font-size:14px!important;line-height:1.6!important;min-height:40px;display:inline-flex;align-items:center}
 html body :is(.dashboard-top-actions,.product-detail-actions,.auth-header,.account-header-actions){flex-wrap:wrap}

@@ -1,7 +1,7 @@
 from django.test import TestCase
 from django.urls import reverse
 
-from .models import CompanyProfile, ShopProfile, User
+from .models import CompanyProfile, ShopProfile, User, UserNotification
 
 
 class ShopAddressUsabilityTests(TestCase):
@@ -104,3 +104,14 @@ class ShopAddressUsabilityTests(TestCase):
         self.owner.refresh_from_db()
         self.assertEqual(self.owner.user_type, 'shop')
         self.assertEqual(ShopProfile.objects.filter(user=self.owner).count(), 1)
+
+    def test_channel_link_is_available_and_shop_thanks_is_sent_once(self):
+        channel = 'https://whatsapp.com/channel/0029VbE0Yg8LCoX8iEy7vF1y'
+        self.assertContains(self.client.get(reverse('personal_account')), channel)
+        self.assertEqual(self.create_shop().status_code, 302)
+        notes = UserNotification.objects.filter(user=self.owner, title='Thank you for joining LocalFrom!')
+        self.assertEqual(notes.count(), 1)
+        self.assertEqual(notes.get().link, '/employer/dashboard/')
+        self.assertContains(self.client.get(reverse('employer_dashboard')), channel)
+        self.assertEqual(self.create_shop().status_code, 302)
+        self.assertEqual(notes.count(), 1)

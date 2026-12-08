@@ -6,6 +6,8 @@ from jobs import views
 from jobs import business_reviews
 from jobs import account
 from jobs import shop
+from jobs import wishlist
+from jobs import shop_location
 from jobs import simple_accounts
 from jobs import pilot_admin
 from jobs import ad_applications
@@ -115,9 +117,12 @@ urlpatterns = [
     path('api/phone-login/',        views.phone_login,        name='phone_login'),
 
     # Business Public Profile
+    path('wishlist/', wishlist.index, name='wishlist'),
+    path('wishlist/<int:pk>/', wishlist.update, name='wishlist_update'),
     path('products/', shop.product_list, name='product_list'),
     path('food/', shop.food_list, name='food_list'),
     path('products/<int:pk>/', shop.product_detail, name='product_detail'),
+    path('shop/location/', shop_location.edit, name='shop_location'),
     path('shop/products/add/', shop.product_form, name='product_add'),
     path('shop/products/easy/', quick_products.editor, name='product_easy_add'),
     path('shop/performance/', promotion_metrics.dashboard, name='shop_performance'),
