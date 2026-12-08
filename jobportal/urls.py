@@ -10,6 +10,7 @@ from jobs import wishlist
 from jobs import shop_location
 from jobs import simple_accounts
 from jobs import pilot_admin
+from jobs import admin_contacts
 from jobs import ad_applications
 from jobs import shop_controls
 from jobs import ad_removal
@@ -88,6 +89,7 @@ urlpatterns = [
     path('analytics/collect/',analytics.collect,name='analytics_collect'),
     path('super-admin/logout/', pilot_admin.sign_out, name='pilot_admin_logout'),
     path('super-admin/shops/<int:pk>/', pilot_admin.shop_detail, name='pilot_admin_shop'),
+    path('super-admin/contacts/', admin_contacts.index, name='admin_contacts'),
     path('super-admin/users/<int:pk>/', pilot_admin.user_detail, name='pilot_admin_user'),
 
     # Auth
