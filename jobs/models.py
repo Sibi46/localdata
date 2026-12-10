@@ -1220,3 +1220,7 @@ class ShopCallVisit(models.Model):
 
     class Meta:
         constraints = [models.UniqueConstraint(fields=['shop', 'viewer'], name='one_call_visit_per_shop_member')]
+
+
+# Property models remain part of the existing jobs application.
+from .estates_models import EstateListing, EstatePhoto

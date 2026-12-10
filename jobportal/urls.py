@@ -3,6 +3,7 @@ from django.urls import path, include
 from django.conf import settings
 from django.conf.urls.static import static
 from jobs import views
+from jobs import estates
 from jobs import business_reviews
 from jobs import account
 from jobs import shop
@@ -34,6 +35,16 @@ from django.contrib.sitemaps import views as sitemap_views
 from .seo import SITEMAPS, robots, sitemap_index
 
 urlpatterns = [
+    path('estates/', estates.browse, name='estate_browse'),
+    path('estates/mine/', estates.mine, name='estate_mine'),
+    path('estates/add/', estates.submit, name='estate_add'),
+    path('estates/<int:pk>/', estates.detail, name='estate_detail'),
+    path('estates/<int:pk>/edit/', estates.submit, name='estate_edit'),
+    path('estates/<int:pk>/status/', estates.change_status, name='estate_status'),
+    path('estates/<int:pk>/files/<str:kind>/', estates.media, name='estate_media'),
+    path('estates/<int:pk>/photos/<int:position>/', estates.photo, name='estate_photo'),
+    path('super-admin/estates/', estates.admin_list, name='estate_admin'),
+    path('super-admin/estates/<int:pk>/', estates.admin_review, name='estate_admin_review'),
     path('super-admin/shops/<int:pk>/order/', shop_controls.update_order, name='admin_shop_order'),
     path('super-admin/shop-calls/', shop_controls.call_report, name='admin_shop_calls'),
     path('shops/<int:pk>/call-click/', shop_controls.call_click, name='shop_call_click'),

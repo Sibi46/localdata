@@ -411,3 +411,7 @@ LOCAL_FROM_INSTAGRAM_URL = "https://www.instagram.com/local_from97/"
 LOCAL_FROM_WHATSAPP_CHANNEL_URL = "https://whatsapp.com/channel/0029VbE0Yg8LCoX8iEy7vF1y"
 
 LOCAL_ANALYTICS_ENABLED = True
+
+ESTATES_PRIVATE_ROOT = env_path('ESTATES_PRIVATE_ROOT', CHAT_PRIVATE_ROOT / 'estates')
+if paths_overlap(ESTATES_PRIVATE_ROOT, MEDIA_ROOT) or paths_overlap(ESTATES_PRIVATE_ROOT, STATIC_ROOT):
+    raise ImproperlyConfigured('ESTATES_PRIVATE_ROOT must be outside public media and static roots.')
