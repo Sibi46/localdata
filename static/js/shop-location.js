@@ -29,7 +29,7 @@
   if (window.L) {
     // This overview is not a saved shop pin. No route appears until the owner saves a point.
     map = L.map('shop-location-map', {scrollWheelZoom:false}).setView([20.5937,78.9629], 5);
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom:19,
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom:19,referrerPolicy:'strict-origin-when-cross-origin',
       attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(map);
     map.on('click', event => choose(event.latlng)); sync();
   } else say('Map unavailable. You can enter coordinates manually.');
