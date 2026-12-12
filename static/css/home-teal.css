@@ -92,20 +92,20 @@
 .market-home .home-shop-banner.is-image-missing{display:none}
 .market-home .home-shop-avatar{width:52px;height:52px}.market-home .home-shop-avatar img{padding:3px;box-sizing:border-box;background:#fff;mix-blend-mode:normal}
 
-/* Bright, compact action tiles; keep the existing page and card colours. */
-.market-home .primary-shortcuts.market-shortcuts>a{--tile:#f3eaff;--accent:#7331b2;background:var(--tile);color:#25313d;border:1px solid #ffffffb3;box-shadow:0 3px 9px #33244a07;gap:6px}
-.market-home .primary-shortcuts.market-shortcuts>a:nth-child(2){--tile:#e6f2ff;--accent:#2265ac}
-.market-home .primary-shortcuts.market-shortcuts>a:nth-child(3){--tile:#fff0df;--accent:#b95013}
-.market-home .primary-shortcuts.market-shortcuts>a:nth-child(4){--tile:#ffe6f1;--accent:#b21f69}
-.market-home .primary-shortcuts.market-shortcuts>a:nth-child(5){--tile:#e2f6ed;--accent:#147451}
+/* Colourful shortcut icons without background cards. */
+.market-home .primary-shortcuts.market-shortcuts>a{--accent:#7331b2;background:transparent;color:#25313d;border:0;box-shadow:none;gap:6px}
+.market-home .primary-shortcuts.market-shortcuts>a:nth-child(2){--accent:#2265ac}
+.market-home .primary-shortcuts.market-shortcuts>a:nth-child(3){--accent:#b95013}
+.market-home .primary-shortcuts.market-shortcuts>a:nth-child(4){--accent:#b21f69}
+.market-home .primary-shortcuts.market-shortcuts>a:nth-child(5){--accent:#147451}
 .market-home .primary-shortcuts.market-shortcuts>a>i{color:var(--accent)!important;filter:drop-shadow(0 2px 0 #ffffffb3)}
-.market-home .primary-shortcuts.market-shortcuts>a.primary-products{background:#efe1ff;box-shadow:inset 0 -3px #8137b8,0 3px 9px #7331b20a;color:#612295}
+.market-home .primary-shortcuts.market-shortcuts>a.primary-products{background:transparent;box-shadow:none;color:#612295}
 .market-home .primary-shortcuts.market-shortcuts>a:hover{filter:brightness(.97)}
 .market-home .primary-shortcuts.market-shortcuts>a:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 .market-home .post-ad-button{background:linear-gradient(120deg,#ffda62,#ffed9d);border-color:#ebc552;color:#654100;font-weight:650}
 .market-home .discovery-search .market-search-submit{background:linear-gradient(135deg,#8d3ac3,#6c24a4);color:#fff}
 .market-home .banner-link{background:linear-gradient(120deg,#8535b9,#a52b91);color:#fff;box-shadow:0 3px 10px #7331b220}
-.market-home .hospital-shortcut{color:#a92e57;background:#fff0f4;border-radius:9px;padding:7px 9px;margin-top:5px}
+.market-home .hospital-shortcut{color:#a92e57;background:transparent;border-radius:0;padding:7px 9px;margin-top:5px}
 .market-home .mobile-nav a{--nav-accent:#7940ad;color:#53616d;background:transparent}
 .market-home .mobile-nav a:nth-child(2){--nav-accent:#256bb2}
 .market-home .mobile-nav a:nth-child(3){--nav-accent:#16815e}
@@ -115,4 +115,4 @@
 .market-home .mobile-nav a[aria-current="page"]{background:#f0e4fc!important;color:#6b259f!important;box-shadow:inset 0 -2px #8434b8}
 .market-home .mobile-nav a:focus-visible{outline:2px solid var(--nav-accent);outline-offset:-2px}
 
-.market-home .primary-shortcuts.market-shortcuts>a:nth-child(6){--tile:#e9eaff;--accent:#5157ae}
+.market-home .primary-shortcuts.market-shortcuts>a:nth-child(6){--accent:#5157ae}

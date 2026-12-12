@@ -32,7 +32,7 @@ def private(view):
         if not request.user.is_authenticated:
             return redirect('pilot_admin_login')
         if not is_superadmin(request.user):
-            raise PermissionDenied('Superadmin access is required.')
+            raise PermissionDenied('LocalFrom Admin access is required.')
         return view(request, *args, **kwargs)
     return wrapped
 
@@ -78,7 +78,7 @@ def sign_in(request):
                 login(request, user)
                 return redirect('super_admin_dashboard')
             cache.set(key, attempts + 1, 900)
-            form.add_error(None, 'Invalid superadmin phone number or password.')
+            form.add_error(None, 'Invalid LocalFrom Admin phone number or password.')
     return render(request, 'pilot_admin/login.html', {'form': form}, status=status)
 
 

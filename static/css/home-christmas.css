@@ -1,0 +1,32 @@
+/* Home-only festive decorations; promotion styles stay unchanged. */
+.market-home .site-header{position:relative;padding-top:34px}
+.christmas-garland{position:absolute;inset:0 0 auto;height:27px;border-top:2px solid #486f58;display:flex;justify-content:space-around;pointer-events:none;overflow:hidden}
+.christmas-garland span{width:7px;height:11px;border-radius:3px 3px 6px 6px;background:#eab84b;margin-top:4px;box-shadow:0 0 8px #eab84b66;transform:rotate(-12deg)}
+.christmas-garland span:nth-child(3n){background:#b93548;box-shadow:0 0 8px #b9354844;transform:rotate(14deg)}
+.christmas-garland span:nth-child(3n + 1){background:#4d9975;box-shadow:0 0 8px #4d997555}
+.christmas-garland b{position:absolute;left:50%;top:0;font-size:20px;line-height:25px;font-weight:400}
+.market-home .localfrom-wordmark{position:relative}
+.market-home .localfrom-wordmark:before{content:"";position:absolute;width:27px;height:25px;top:-19px;left:-7px;transform:rotate(-16deg);pointer-events:none;background:url("../images/christmas-hat.svg") center/contain no-repeat}
+.christmas-card{position:relative;isolation:isolate;display:flex;align-items:center;min-height:160px;margin:18px 0 28px;padding:22px 24px;border-radius:20px;background:linear-gradient(115deg,#77183e,#490d2a);color:#fff;overflow:hidden}
+.christmas-card:before,.christmas-card:after{content:"";position:absolute;top:-10px;width:100px;height:23px;border-radius:45%;background:#fff;box-shadow:12px 8px 0 -3px #edf3fb,-12px 12px 0 -6px #fff;z-index:2;pointer-events:none}
+.christmas-card:before{left:-20px}.christmas-card:after{right:-15px}
+.christmas-card-copy{position:relative;z-index:3;max-width:70%}
+.christmas-card-copy small{font-size:9px;letter-spacing:1.3px;color:#f4d6b6;font-weight:700}
+.christmas-card-copy h2{font-size:clamp(20px,3vw,29px);line-height:1.2;margin:8px 0 13px;color:#fff}
+.christmas-card-copy a{display:inline-flex;align-items:center;gap:12px;min-height:36px;padding:8px 14px;border-radius:10px;background:#fff6e9;color:#601335;font-size:12px;font-weight:700;text-decoration:none}
+.christmas-card-copy a:focus-visible{outline:3px solid #f4c65b;outline-offset:3px}
+.christmas-santa{position:absolute;right:10px;bottom:-3px;width:145px;height:158px;object-fit:contain;object-position:bottom;pointer-events:none}
+.christmas-snow{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:1}
+.christmas-snow i{position:absolute;top:-9px;left:10%;width:4px;height:4px;border-radius:50%;background:#fff;animation:local-snow 7s linear infinite}
+.christmas-snow i:nth-child(2){left:28%;animation-delay:-3s}.christmas-snow i:nth-child(3){left:46%;animation-delay:-5s;width:6px;height:6px}.christmas-snow i:nth-child(4){left:65%;animation-delay:-1s}.christmas-snow i:nth-child(5){left:80%;animation-delay:-4s}.christmas-snow i:nth-child(6){left:94%;animation-delay:-2s}
+@keyframes local-snow{from{transform:translate(0,0);opacity:0}10%{opacity:.85}to{transform:translate(12px,205px);opacity:.3}}
+@media(max-width:480px){.market-home .site-header{padding-top:30px}.christmas-card{min-height:157px;padding:21px 17px}.christmas-card-copy{max-width:69%}.christmas-card-copy small{font-size:7px;letter-spacing:.8px}.christmas-card-copy h2{font-size:21px}.christmas-santa{right:-9px;width:123px;height:143px}}
+@media(prefers-reduced-motion:reduce){.christmas-snow i{animation:none;top:20%}.christmas-snow i:nth-child(even){top:75%}}
+
+/* Compact festive strip. */
+.christmas-card{min-height:122px;padding:15px 20px;margin:14px 0 22px}
+.christmas-card-copy small{font-size:8px;letter-spacing:.8px}
+.christmas-card-copy h2{font-size:23px;margin:6px 0 9px}
+.christmas-card-copy a{min-height:32px;padding:6px 12px;font-size:11px}
+.christmas-santa{width:115px;height:125px;right:9px}
+@media(max-width:480px){.christmas-card{min-height:122px;padding:14px 15px}.christmas-card-copy{max-width:70%}.christmas-card-copy small{font-size:6px;letter-spacing:.45px;white-space:nowrap}.christmas-card-copy h2{font-size:18px;margin:6px 0 8px}.christmas-santa{width:98px;height:112px;right:-3px}}

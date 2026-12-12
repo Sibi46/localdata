@@ -1,8 +1,8 @@
 {% extends 'base.html' %}
-{% block title %}Badges – Super Admin{% endblock %}
+{% block title %}Badges – LocalFrom Admin{% endblock %}
 {% block content %}
 <main style="max-width:800px;margin:24px auto;padding:16px">
-  <a href="{% url 'super_admin_dashboard' %}">Back to Super Admin</a>
+  <a href="{% url 'super_admin_dashboard' %}">Back to LocalFrom Admin</a>
   <h1>Badge images</h1>
   <h2>{% if editing_badge %}Edit {{ editing_badge.name }}{% else %}Add badge{% endif %}</h2>
   <p>Upload an icon and a badge image (up to 2 MB each). Select a community to make the badge available there.</p>

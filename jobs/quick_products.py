@@ -63,7 +63,7 @@ def publish(request):
             locked = CompanyProfile.objects.select_for_update().get(pk=shop.pk)
             if locked.products.count() >= locked.product_limit:
                 cache.delete(key)
-                return JsonResponse({'error': 'Your shop has no product slots left. Ask Superadmin for more.', 'limit_reached': True}, status=403)
+                return JsonResponse({'error': 'Your shop has no product slots left. Ask LocalFrom Admin for more.', 'limit_reached': True}, status=403)
             product = form.save(commit=False)
             uploads = form.cleaned_data['images'] or [form.cleaned_data['image']]
             product.image = uploads[0]

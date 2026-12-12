@@ -1,4 +1,4 @@
-{% extends 'base.html' %}
+{% extends 'base.html' %}{% load account_labels %}
 {% load static %}
 {% block title %}Messages - Local From{% endblock %}
 {% block extra_css %}<link rel="stylesheet" href="{% static 'css/chat.css' %}">{% endblock %}
@@ -16,7 +16,7 @@
         <div class="conv-avatar">{{ conv.other.get_full_name|default:conv.other.username|first|upper }}</div>
         <div class="conv-info">
           <div class="conv-name-row">
-            <span class="conv-name">{{ conv.other.get_full_name|default:conv.other.username }}</span>
+            <span class="conv-name">{{ conv.other|member_name }}</span>
             {% if conv.last %}<span class="conv-time">{{ conv.last.sent_at|date:"d M" }}</span>{% endif %}
           </div>
           {% if conv.job %}<div class="conv-job"><i class="fas fa-briefcase"></i> {{ conv.job.title }}</div>{% endif %}

@@ -1,4 +1,4 @@
-"""Ten free products per shop, with additional slots assigned by Superadmin."""
+"""Ten free products per shop, with additional slots assigned by LocalFrom Admin."""
 from django import forms
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
@@ -19,7 +19,7 @@ def send_access_message(sender, receiver, content, title, link):
 
 class ProductAccessRequestForm(forms.Form):
     requested_limit=forms.IntegerField(label='Total products you need',min_value=21,max_value=10000,help_text='This includes your 20 free products.')
-    message=forms.CharField(label='Message to Superadmin',max_length=1000,widget=forms.Textarea(attrs={'rows':5}))
+    message=forms.CharField(label='Message to LocalFrom Admin',max_length=1000,widget=forms.Textarea(attrs={'rows':5}))
 
     def __init__(self,*args,company,**kwargs):
         super().__init__(*args,**kwargs)
@@ -39,7 +39,7 @@ def request_context(company,form=None):
     if form is None:
         form=ProductAccessRequestForm(company=company,initial={
             'requested_limit':company.product_limit+5,
-            'message':f'Hello Superadmin, I would like to add more products to {company.company_name}. My shop currently has {count} of {company.product_limit} product slots in use. Please enable additional product slots for my shop. Thank you.',
+            'message':f'Hello LocalFrom Admin, I would like to add more products to {company.company_name}. My shop currently has {count} of {company.product_limit} product slots in use. Please enable additional product slots for my shop. Thank you.',
         })
     return {'company':company,'product_count':count,'form':form,'at_limit':count>=company.product_limit}
 
@@ -58,14 +58,14 @@ def request_access(request):
             with transaction.atomic():
                 company=CompanyProfile.objects.select_for_update().get(pk=company.pk)
                 if company.product_access_status=='pending':
-                    messages.info(request,'Your request is already waiting for Superadmin review.')
+                    messages.info(request,'Your request is already waiting for LocalFrom Admin review.')
                     return redirect('product_access_request')
                 if form.cleaned_data['requested_limit']<=company.product_limit:
                     messages.info(request,'Your product limit has changed. Please check your current allowance.')
                     return redirect('product_access_request')
                 admins=list(User.objects.filter(admin_role='super_admin',is_active=True).exclude(pk=request.user.pk).order_by('pk'))
                 if not admins:
-                    form.add_error(None,'No Superadmin is available right now. Please try again later.')
+                    form.add_error(None,'No LocalFrom Admin is available right now. Please try again later.')
                 else:
                     company.requested_product_limit=form.cleaned_data['requested_limit']
                     company.product_access_status='pending'
@@ -79,7 +79,7 @@ def request_access(request):
                     for admin in admins:
                         sent=send_access_message(request.user,admin,body,'Shop requests more product slots',f'/super-admin/shops/{company.pk}/#product-access')
                         if conversation is None:conversation=sent
-                    messages.success(request,'Your request was sent to Superadmin in Messages. Your current product limit stays in place until approval.')
+                    messages.success(request,'Your request was sent to LocalFrom Admin in Messages. Your current product limit stays in place until approval.')
                     return redirect('chat_room',conv_id=conversation.pk)
         return render(request,'shop/product_access.html',request_context(company,form))
     return limit_page(request,company)

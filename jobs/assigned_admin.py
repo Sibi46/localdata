@@ -78,7 +78,7 @@ def profile_for(user):
     if profile.hierarchy_level:
         raise PermissionDenied
     if not profile.all_states and (not profile.state_id or not profile.state.is_active):
-        raise PermissionDenied('Your state assignment is unavailable. Contact the Main Super Admin.')
+        raise PermissionDenied('Your state assignment is unavailable. Contact the LocalFrom Admin.')
     return profile
 
 
@@ -152,7 +152,7 @@ class AdminLoginForm(AuthenticationForm):
                 except PermissionDenied:
                     raise forms.ValidationError('Your team assignment is unavailable.')
             if not profile or not profile.is_active:
-                raise forms.ValidationError('Your admin access is suspended. Contact the Main Super Admin.')
+                raise forms.ValidationError('Your admin access is suspended. Contact the LocalFrom Admin.')
 
 
 def admin_login(request):

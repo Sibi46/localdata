@@ -12,6 +12,7 @@ from django.utils import timezone
 from django.views.decorators.http import require_POST
 from django.views.decorators.debug import sensitive_post_parameters
 from .admin_messages import send_review_message
+from .display_labels import chat_name
 
 logger = logging.getLogger(__name__)
 
@@ -811,7 +812,7 @@ def send_message(request):
 
     UserNotification.objects.create(
         user=other,
-        title=f'New message from {getattr(getattr(me,"company",None),"company_name","") or me.get_full_name() or me.username}'[:200],
+        title=f'New message from {chat_name(me)}'[:200],
         message=(content or (f.name if f else ''))[:80],
         notif_type='info',
         link=f'/messages/{conv.pk}/',
@@ -1236,20 +1237,20 @@ def admin_users(request):
 
 def super_admin_users(request):
     if not request.user.is_authenticated or request.user.admin_role != 'super_admin':
-        messages.error(request, 'Super Admin access required.')
+        messages.error(request, 'LocalFrom Admin access required.')
         return redirect('login')
     return _users_list(request)
 
 
 def super_admin_delete_user(request, user_id):
     if not request.user.is_authenticated or request.user.admin_role != 'super_admin':
-        messages.error(request, 'Super Admin access required.')
+        messages.error(request, 'LocalFrom Admin access required.')
         return redirect('login')
     if request.method != 'POST':
         return redirect('super_admin_users')
     target = get_object_or_404(User, pk=user_id)
     if target.admin_role == 'super_admin':
-        messages.error(request, 'Cannot delete another Super Admin.')
+        messages.error(request, 'Cannot delete another LocalFrom Admin.')
         return redirect('super_admin_users')
     name = target.get_full_name() or target.username
     target.delete()
@@ -1327,7 +1328,7 @@ def super_admin_required(view_func):
     @wraps(view_func)
     def wrapper(request, *args, **kwargs):
         if not request.user.is_authenticated or request.user.admin_role != 'super_admin':
-            messages.error(request, 'Super Admin access required.')
+            messages.error(request, 'LocalFrom Admin access required.')
             return redirect('login')
         return view_func(request, *args, **kwargs)
     return wrapper
@@ -1357,7 +1358,7 @@ def district_admin_required(view_func):
     return wrapper
 
 
-# ─── SUPER ADMIN ──────────────────────────────────────────────────────────────
+# ─── LocalFrom Admin ──────────────────────────────────────────────────────────────
 
 @login_required
 def post_simple_ad(request):
@@ -2323,7 +2324,7 @@ def profile_edit(request):
     return render(request, 'profile_edit.html', context)
 
 
-# ── SUPER ADMIN: OFFERS ────────────────────────────────────────────────────────
+# ── LocalFrom Admin: OFFERS ────────────────────────────────────────────────────────
 @super_admin_required
 def manage_offers(request):
     if request.method == 'POST':

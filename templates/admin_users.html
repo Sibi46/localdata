@@ -1,4 +1,4 @@
-{% extends 'admin_base.html' %}
+{% extends 'admin_base.html' %}{% load account_labels %}
 {% block title %}All Users — Admin{% endblock %}
 
 {% block content %}
@@ -78,13 +78,13 @@
         <tr style="border-bottom:1px solid #f0f2f5;transition:.15s" onmouseover="this.style.background='#f8f9ff'" onmouseout="this.style.background=''">
           <td style="padding:12px 14px;color:#aaa">{{ forloop.counter }}</td>
           <td style="padding:12px 14px">
-            <div style="font-weight:700;color:#111">{{ u.get_full_name|default:u.username }}</div>
+            <div style="font-weight:700;color:#111">{{ u|member_name }}</div>
             <div style="font-size:11px;color:#888">{{ u.username }}</div>
           </td>
           <td style="padding:12px 14px">
             {% if u.admin_role %}
               <span style="background:#ede9fe;color:#6d28d9;padding:3px 10px;border-radius:12px;font-size:11px;font-weight:700">
-                <i class="fas fa-shield-alt"></i> {{ u.get_admin_role_display }}
+                <i class="fas fa-shield-alt"></i> {{ u|role_name }}
               </span>
             {% elif u.user_type in u.EMPLOYER_TYPES %}
               <span style="background:#dbeafe;color:#1d4ed8;padding:3px 10px;border-radius:12px;font-size:11px;font-weight:700">
@@ -120,7 +120,7 @@
           {% if request.user.admin_role == 'super_admin' %}
           <td style="padding:12px 14px">
             {% if u.admin_role != 'super_admin' %}
-            <form method="post" action="/super-admin/users/{{ u.pk }}/delete/" onsubmit="return confirm('Delete {{ u.get_full_name|default:u.username }}? This cannot be undone.')">
+            <form method="post" action="/super-admin/users/{{ u.pk }}/delete/" onsubmit="return confirm('Delete {{ u|member_name }}? This cannot be undone.')">
               {% csrf_token %}
               <button type="submit" style="background:#fee2e2;color:#dc2626;border:none;border-radius:8px;padding:5px 12px;font-size:11px;font-weight:700;cursor:pointer">
                 <i class="fas fa-trash"></i> Delete

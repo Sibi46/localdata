@@ -28,7 +28,7 @@
   </a>
 
   {% if request.user.admin_role == 'super_admin' %}
-    <span class="ap-role-pill super"><i class="fas fa-crown"></i> Super Admin</span>
+    <span class="ap-role-pill super"><i class="fas fa-crown"></i> LocalFrom Admin</span>
   {% elif request.user.admin_role == 'scoped_admin' %}
     <span class="ap-role-pill state">Assigned Admin</span>
   {% elif request.user.admin_role == 'state_admin' %}
@@ -63,7 +63,7 @@
     {% if request.user.admin_role != 'super_admin' %}
     <div class="ap-sidebar-header">
       {% if request.user.admin_role == 'super_admin' %}
-        <div class="ap-role-pill super"><i class="fas fa-crown"></i> Super Admin</div>
+        <div class="ap-role-pill super"><i class="fas fa-crown"></i> LocalFrom Admin</div>
         <p>National Level</p>
       {% elif request.user.admin_role == 'scoped_admin' %}
         <div class="ap-role-pill state">{% if request.user.admin_profile.hierarchy_level %}{{ request.user.admin_profile.get_hierarchy_level_display }}{% else %}Assigned Admin{% endif %}</div>
@@ -187,7 +187,7 @@
       <div class="ap-nav-section">Assigned access</div>
       <a href="{% url 'assigned_dashboard' %}" class="ap-nav-link"><i class="fas fa-th-large" aria-hidden="true"></i> My workspace</a>
       {% for item in section_nav %}<a href="{% url 'assigned_section' item.key %}" class="ap-nav-link {% if section == item.key %}active{% endif %}">{{ item.name }}</a>{% endfor %}
-      <p style="padding:14px;color:#64748b;font-size:12px;line-height:1.6">{% if request.user.admin_profile.hierarchy_level %}Manage your assigned team and location. Access follows your parent admin assignment.{% else %}Your workspace shows the sections and state assigned by the Main Super Admin.{% endif %}</p>
+      <p style="padding:14px;color:#64748b;font-size:12px;line-height:1.6">{% if request.user.admin_profile.hierarchy_level %}Manage your assigned team and location. Access follows your parent admin assignment.{% else %}Your workspace shows the sections and state assigned by the LocalFrom Admin.{% endif %}</p>
       {% elif request.user.admin_role == 'state_admin' %}
 
       <div class="ap-nav-section">Overview</div>

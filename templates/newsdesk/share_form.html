@@ -10,7 +10,7 @@
     <section class="nd-news-terms" aria-labelledby="news-terms-heading"><h2 id="news-terms-heading">News-sharing terms</h2><ul><li>Share information you believe is true and can explain or support when an editor asks.</li><li>Do not submit fabricated news, hate, harassment, private information about others, or content you do not have permission to share.</li><li>Editors may verify, edit, reject or remove a submission. Sending a story does not guarantee publication.</li><li>Your name may be credited if your story is published. Your Aadhaar document, profile photo, mobile number and address are kept private for editorial review.</li></ul><p class="nd-muted">Terms version: news-sharing-v1</p></section>
     <label class="nd-check">{{ form.terms }}<span>{{ form.terms.label }}</span></label>{{ form.terms.errors }}
     <label class="nd-check">{{ form.accuracy }}<span>{{ form.accuracy.label }}</span></label>{{ form.accuracy.errors }}
-    <button type="submit" class="nd-btn">Accept and send to editor</button><p class="nd-muted">Your story will appear publicly only after an authorised editor or super admin approves and publishes it.</p>
+    <button type="submit" class="nd-btn">Accept and send to editor</button><p class="nd-muted">Your story will appear publicly only after an authorised editor or LocalFrom Admin approves and publishes it.</p>
   </form>
 </section>
 {% if submissions %}<section class="nd-panel"><h2>Your submissions</h2><div class="nd-desk-list">{% for item in submissions %}<article><a href="{% url 'newsdesk:submission_status' item.pk %}">{{ item.topic }}</a><p class="nd-muted">{{ item.reference }} · {{ item.get_status_display }}</p></article>{% endfor %}</div></section>{% endif %}

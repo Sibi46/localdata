@@ -1,3 +1,4 @@
+{% load account_labels %}
 <section id="customer-reviews" style="background:#fff;border-radius:14px;padding:20px;margin:20px 0;overflow-wrap:anywhere">
   <h2>Customer reviews{% if review_average %} · {{ review_average|floatformat:1 }}/5{% endif %}</h2>
   <p>{{ review_snapshot }}</p>
@@ -11,7 +12,7 @@
   </form>
   {% elif not request.user.is_authenticated %}<p><a href="/login/?next={{ request.path|urlencode }}">Sign in to write a review</a></p>{% endif %}
 
-  {% for review in reviews %}<article style="border-top:1px solid #e2e8f0;padding:16px 0"><strong>{{ review.user.get_full_name|default:review.user.username }}</strong> · {{ review.rating }}/5<br><small>{{ review.badge_label }} · {{ review.updated_at|date:"j M Y" }}</small><p style="white-space:pre-line">{{ review.text }}</p></article>{% empty %}<p>Be the first to share your experience.</p>{% endfor %}
+  {% for review in reviews %}<article style="border-top:1px solid #e2e8f0;padding:16px 0"><strong>{{ review.user|member_name }}</strong> · {{ review.rating }}/5<br><small>{{ review.badge_label }} · {{ review.updated_at|date:"j M Y" }}</small><p style="white-space:pre-line">{{ review.text }}</p></article>{% empty %}<p>Be the first to share your experience.</p>{% endfor %}
   {% if reviews.has_previous %}<a href="?review_page={{ reviews.previous_page_number }}#customer-reviews">Previous reviews</a>{% endif %}
   {% if reviews.has_next %}<a href="?review_page={{ reviews.next_page_number }}#customer-reviews">More reviews</a>{% endif %}
   {% if request.user == owner %}

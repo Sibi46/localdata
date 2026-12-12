@@ -20,7 +20,7 @@ class AdApplicationForm(forms.ModelForm):
         fields = ['ad_type', 'company_name', 'title', 'description', 'image', 'contact_name', 'contact_phone', 'pincode', 'website', 'requested_days']
         labels = {'ad_type': 'Promotion type', 'company_name':'Shop / business name', 'description':'Ad description', 'image':'Ad image', 'website':'Website (optional)', 'requested_days':'Requested duration'}
         widgets = {'ad_type': forms.RadioSelect(), 'description': forms.Textarea(attrs={'rows':4,'maxlength':'2000'}), 'image':forms.ClearableFileInput(attrs={'accept':'image/jpeg,image/png,image/webp','data-image-preview':'ad-image-preview','data-image-crop':'product'})}
-        help_texts = {'image':'JPG, PNG, or WebP, up to 5 MB. You can crop or adjust it before submitting.', 'requested_days':'The Superadmin confirms your start and end dates before publishing.'}
+        help_texts = {'image':'JPG, PNG, or WebP, up to 5 MB. You can crop or adjust it before submitting.', 'requested_days':'The LocalFrom Admin confirms your start and end dates before publishing.'}
 
     def clean_image(self):
         return check_image(self.cleaned_data.get('image'))
@@ -56,7 +56,7 @@ def apply(request, pk=None):
             UserNotification(user=admin,title='Ad application ready for review',message=f'{ad.company_name}: {ad.title}'[:200],link=f'/super-admin/ads/{ad.pk}/')
             for admin in User.objects.filter(admin_role='super_admin',is_active=True)
         ])
-        messages.success(request,'Ad application submitted. The Superadmin will review it before it appears publicly.')
+        messages.success(request,'Ad application submitted. The LocalFrom Admin will review it before it appears publicly.')
         return redirect('ad_applications')
     return render(request,'ads/apply.html',{'form':form,'editing':bool(pk),'ad':ad})
 
