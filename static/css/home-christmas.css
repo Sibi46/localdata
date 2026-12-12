@@ -1,10 +1,5 @@
 /* Home-only festive decorations; promotion styles stay unchanged. */
 .market-home .site-header{position:relative;padding-top:34px}
-.christmas-garland{position:absolute;inset:0 0 auto;height:27px;border-top:2px solid #486f58;display:flex;justify-content:space-around;pointer-events:none;overflow:hidden}
-.christmas-garland span{width:7px;height:11px;border-radius:3px 3px 6px 6px;background:#eab84b;margin-top:4px;box-shadow:0 0 8px #eab84b66;transform:rotate(-12deg)}
-.christmas-garland span:nth-child(3n){background:#b93548;box-shadow:0 0 8px #b9354844;transform:rotate(14deg)}
-.christmas-garland span:nth-child(3n + 1){background:#4d9975;box-shadow:0 0 8px #4d997555}
-.christmas-garland b{position:absolute;left:50%;top:0;font-size:20px;line-height:25px;font-weight:400}
 .market-home .localfrom-wordmark{position:relative}
 .market-home .localfrom-wordmark:before{content:"";position:absolute;width:27px;height:25px;top:-19px;left:-7px;transform:rotate(-16deg);pointer-events:none;background:url("../images/christmas-hat.svg") center/contain no-repeat}
 .christmas-card{position:relative;isolation:isolate;display:flex;align-items:center;min-height:160px;margin:18px 0 28px;padding:22px 24px;border-radius:20px;background:linear-gradient(115deg,#77183e,#490d2a);color:#fff;overflow:hidden}
@@ -30,3 +25,7 @@
 .christmas-card-copy a{min-height:32px;padding:6px 12px;font-size:11px}
 .christmas-santa{width:115px;height:125px;right:9px}
 @media(max-width:480px){.christmas-card{min-height:122px;padding:14px 15px}.christmas-card-copy{max-width:70%}.christmas-card-copy small{font-size:6px;letter-spacing:.45px;white-space:nowrap}.christmas-card-copy h2{font-size:18px;margin:6px 0 8px}.christmas-santa{width:98px;height:112px;right:-3px}}
+
+/* Header garland removed; keep space for the logo Santa hat. */
+.market-home .site-header{padding-top:22px}
+@media(max-width:480px){.market-home .site-header{padding-top:22px}}
