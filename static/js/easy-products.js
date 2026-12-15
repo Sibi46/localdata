@@ -99,8 +99,20 @@
       const context = canvas.getContext('2d');
       context.fillStyle = '#fff'; context.fillRect(0, 0, canvas.width, canvas.height);
       context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-      const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', .85));
-      if (!blob || blob.size > MAX_IMAGE) throw new Error('This photo is too large. Choose a smaller photo.');
+      let blob;
+      for (let attempt = 0; attempt < 8; attempt++) {
+        blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', Math.max(.55, .85 - attempt * .05)));
+        if (!blob || blob.size <= 400 * 1024) break;
+        if (attempt >= 2) {
+          const smaller = document.createElement('canvas');
+          smaller.width = Math.max(1, Math.round(canvas.width * .85));
+          smaller.height = Math.max(1, Math.round(canvas.height * .85));
+          smaller.getContext('2d').drawImage(canvas, 0, 0, smaller.width, smaller.height);
+          canvas.width = smaller.width; canvas.height = smaller.height;
+          canvas.getContext('2d').drawImage(smaller, 0, 0);
+        }
+      }
+      if (!blob || blob.size > 400 * 1024) throw new Error('This photo is too large. Choose a smaller photo.');
       return new File([blob], 'product.jpg', {type: 'image/jpeg'});
     } finally { bitmap.close(); }
   }

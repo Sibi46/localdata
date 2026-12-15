@@ -6,6 +6,11 @@
   const easy = document.querySelector('[data-easy-products]');
   const originalTitle = document.title;
   const tamil = {
+    'Preparing your photos. Please wait...':'உங்கள் படங்கள் தயாராகின்றன. சிறிது காத்திருக்கவும்...',
+    'Photos ready. You can create your shop.':'படங்கள் தயார். இப்போது உங்கள் கடையை உருவாக்கலாம்.',
+    'Preparing your photos. Please wait, then tap Create my shop.':'படங்கள் தயாரானதும் கடையை உருவாக்கும் பட்டனை அழுத்தவும்.',
+    'Please check the details below.':'கீழே உள்ள விவரங்களைச் சரிபார்க்கவும்.',
+    'Your shop has not been created yet. Fix the highlighted fields and select your photos again.':'உங்கள் கடை இன்னும் உருவாக்கப்படவில்லை. குறிக்கப்பட்ட விவரங்களைச் சரிசெய்து படங்களை மீண்டும் தேர்ந்தெடுக்கவும்.',
     'Promote your shop':'உங்கள் கடையை விளம்பரப்படுத்துங்கள்',
     'View promotion prices':'விளம்பரக் கட்டணங்களைப் பார்க்க',
     'Promote your product · Get more customers':'உங்கள் பொருளை விளம்பரப்படுத்தி மேலும் வாடிக்கையாளர்களைப் பெறுங்கள்',

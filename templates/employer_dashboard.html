@@ -1,5 +1,5 @@
 {% extends 'shop/base.html' %}{% load static promotion_links %}{% block extra_css %}<link rel="stylesheet" href="{% static 'css/product-access.css' %}?v=1">
-{% endblock %}{% block title %}Shop dashboard | {{ company.company_name }}<details class="owner-more"><summary>More options</summary><p>{{ product_count }} / {{ company.product_limit }} products added.{% if company.product_access_status == 'pending' %} Your request is waiting for review.{% endif %}</p><p><a href="{% url 'product_access_request' %}">Request more products</a></p><p><a href="{% url 'shop_performance' %}">Offers &amp; ads performance</a></p></details>
+{% endblock %}{% block title %}Shop dashboard | {{ company.company_name }}
 {% endblock %}
 {% block content %}
 <div data-shop-dashboard data-product-count="{{ product_count }}" data-product-limit="{{ company.product_limit }}">

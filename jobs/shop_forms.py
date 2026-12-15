@@ -11,13 +11,14 @@ from .models import LocalOffer, Product, ShopVideo
 IMAGE_TYPES = {'JPEG', 'PNG', 'WEBP'}
 
 
-def check_image(image):
+def check_image(image, *, max_edge=1600):
     if image:
         if image.size > 5 * 1024 * 1024:
             raise ValidationError('Choose an image smaller than 5 MB.')
         if hasattr(image, 'image') and image.image.format not in IMAGE_TYPES:
             raise ValidationError('Choose a JPG, PNG, or WebP image.')
-    return image
+    from .image_optimization import optimize_upload
+    return optimize_upload(image, max_edge=max_edge)
 
 
 class ProductImageInput(forms.ClearableFileInput):

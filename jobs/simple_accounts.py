@@ -176,7 +176,7 @@ class BusinessForm(forms.Form):
 
     def clean_logo(self):
         from .shop_forms import check_image
-        return check_image(self.cleaned_data.get('logo'))
+        return check_image(self.cleaned_data.get('logo'), max_edge=640)
 
     def clean_banner_image(self):
         from .shop_forms import check_image

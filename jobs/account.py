@@ -34,6 +34,14 @@ class BusinessDetailsForm(forms.ModelForm):
     industry = ShopCategoriesField(label='Shop categories', max_length=100, required=False,
                                widget=ShopCategoryInput(), help_text='Choose up to 5 categories or add your own. Food categories also appear on the Food page.')
 
+    def clean_logo(self):
+        from .shop_forms import check_image
+        return check_image(self.cleaned_data.get('logo'), max_edge=640)
+
+    def clean_banner_image(self):
+        from .shop_forms import check_image
+        return check_image(self.cleaned_data.get('banner_image'))
+
     class Meta:
         model = CompanyProfile
         fields = ['company_name', 'description', 'industry', 'company_size', 'website', 'logo', 'banner_image']

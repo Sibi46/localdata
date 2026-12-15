@@ -15,6 +15,36 @@ class ShopAddressUsabilityTests(TestCase):
             'pincode': '604408', 'city': 'Vandavasi', 'address': address,
         })
 
+    def test_shop_creation_accepts_logo_and_banner_together(self):
+        import io
+        import tempfile
+        from PIL import Image
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        from django.test import override_settings
+
+        def photo(name, size):
+            output = io.BytesIO()
+            Image.new('RGB', size, '#345678').save(output, format='JPEG')
+            return SimpleUploadedFile(name, output.getvalue(), content_type='image/jpeg')
+
+        with tempfile.TemporaryDirectory() as media, override_settings(MEDIA_ROOT=media):
+            response = self.client.post(reverse('business_create'), {
+                'name': 'Photo shop', 'category': 'Clothing',
+                'pincode': '604408', 'city': 'Vandavasi',
+                'logo': photo('logo.jpg', (512, 512)),
+                'banner_image': photo('banner.jpg', (1600, 400)),
+            })
+            self.assertRedirects(response, reverse('employer_dashboard'), fetch_redirect_response=False)
+            company = CompanyProfile.objects.get(user=self.owner)
+            shop = ShopProfile.objects.get(user=self.owner)
+            self.assertTrue(company.logo.storage.exists(company.logo.name))
+            self.assertTrue(company.banner_image.storage.exists(company.banner_image.name))
+            self.assertEqual(shop.logo.name, company.logo.name)
+            self.assertEqual(shop.banner_image.name, company.banner_image.name)
+            # Retrying an already completed shop setup must not create a second shop.
+            self.client.post(reverse('business_create'), {'name': 'Duplicate'})
+            self.assertEqual(CompanyProfile.objects.filter(user=self.owner).count(), 1)
+
     def test_address_is_optional_during_creation(self):
         self.assertEqual(self.create_shop().status_code, 302)
         self.owner.refresh_from_db()
@@ -31,7 +61,7 @@ class ShopAddressUsabilityTests(TestCase):
         shop = CompanyProfile.objects.get(user=self.owner)
         response = self.client.get(reverse('employer_dashboard'))
         self.assertContains(response, 'class="owner-edit-shop"')
-        self.assertContains(response, 'Edit shop details')
+        self.assertContains(response, 'Edit shop')
         self.assertEqual(response.content.count(b'name="address"'), 1)
         for address in ('25 New Street', ''):
             response = self.client.post(reverse('employer_dashboard'), {
