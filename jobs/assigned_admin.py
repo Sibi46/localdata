@@ -22,6 +22,8 @@ from .admin_activity import record_activity
 
 # Model, geographic lookup, title, permitted moderation actions.
 SECTIONS = {
+    'shops': ('Shops', 'jobs.CompanyProfile', 'user__pincode', 'company_name', ()),
+    'products': ('Products', 'jobs.Product', 'shop__user__pincode', 'name', ('activate','suspend')),
     'news': ('News', 'newsdesk.NewsItem', 'pincode__code', 'title', ('publish', 'unpublish')),
     'offers': ('Offers', 'jobs.LocalOffer', 'owner__pincode', 'title', ('activate', 'suspend')),
     'ads': ('Ads', 'jobs.AdPost', 'pincode', 'company_name', ('approve', 'reject')),
@@ -77,7 +79,7 @@ def profile_for(user):
     profile = get_object_or_404(AdminProfile.objects.select_related('state'), user=user, role='scoped_admin', is_active=True)
     if profile.hierarchy_level:
         raise PermissionDenied
-    if not profile.all_states and (not profile.state_id or not profile.state.is_active):
+    if not profile.city_scope and not profile.all_states and (not profile.state_id or not profile.state.is_active):
         raise PermissionDenied('Your state assignment is unavailable. Contact the LocalFrom Admin.')
     return profile
 
@@ -88,17 +90,28 @@ def scoped_records(user, section):
         raise PermissionDenied('This section has not been assigned to you.')
     _, model, location, _, _ = SECTIONS[section]
     records = apps.get_model(model).objects.all()
-    if profile and not profile.all_states:
+    if profile and profile.city_scope:
+        from .cities import city_query
+        paths={'shops':('user__city','user__pincode'),'products':('shop__user__city','shop__user__pincode'),
+            'offers':('owner__city','owner__pincode'),'ads':('user__city','user__pincode'),'flicks':('user__city','user__pincode')}
+        if section in paths:
+            city_path,pin_path=paths[section]
+            records=records.filter(city_query(profile.city_scope,city_path,pin_path))
+        else:
+            pins=PinCode.objects.filter(area_name__iexact=profile.city_scope).values('code')
+            records=records.filter(**{location+'__in':pins})
+    elif profile and not profile.all_states:
         pins = PinCode.objects.filter(district__state_id=profile.state_id).values('code')
         records = records.filter(**{location + '__in': pins})
     return records
 
 
 class ScopeForm(forms.ModelForm):
+    city_scope = forms.CharField(label='Assigned city (optional)', max_length=100, required=False, help_text='For example: Tindivanam, Cheyyar or Melmaruvathur. City admins only see their city records.')
     sections = forms.MultipleChoiceField(choices=SECTION_CHOICES, required=False, widget=forms.CheckboxSelectMultiple)
     class Meta:
         model = AdminProfile
-        fields = ('all_states', 'state', 'sections')
+        fields = ('city_scope', 'all_states', 'state', 'sections')
         labels = {'all_states': 'All states / national section admin', 'state': 'Assigned state'}
 
     def __init__(self, *args, **kwargs):
@@ -110,7 +123,12 @@ class ScopeForm(forms.ModelForm):
         data = super().clean()
         if not self.instance.pk and not data.get('sections'):
             self.add_error('sections', 'Enable at least one section for a new admin.')
-        if not data.get('all_states') and not data.get('state'):
+        if data.get('city_scope'):
+            from .cities import clean_city
+            data['city_scope']=clean_city(data['city_scope'])
+            data['state']=None
+            data['all_states']=False
+        if not data.get('city_scope') and not data.get('all_states') and not data.get('state'):
             self.add_error('state', 'Select a state, or choose all states.')
         if data.get('all_states'):
             data['state'] = None
@@ -171,7 +189,7 @@ def admin_login(request):
 
 
 def scope_snapshot(profile):
-    return {'state': profile.state.name if profile.state_id else '', 'all_states': profile.all_states, 'sections': list(profile.sections), 'active': profile.is_active}
+    return {'city': profile.city_scope, 'state': profile.state.name if profile.state_id else '', 'all_states': profile.all_states, 'sections': list(profile.sections), 'active': profile.is_active}
 
 
 @main_admin_required
@@ -245,7 +263,7 @@ def assigned_dashboard(request):
     recent_activity = AdminActivity.objects.filter(actor=request.user)
     if profile:
         recent_activity = recent_activity.filter(section__in=list(profile.sections) + ['account'])
-        recent_activity = recent_activity.filter(state_name=profile.state.name if profile.state_id and not profile.all_states else 'All states')
+        recent_activity = recent_activity.filter(state_name=profile.city_scope or (profile.state.name if profile.state_id and not profile.all_states else 'All states'))
     return render(request, 'assigned_admin/dashboard.html', {
         'profile': profile, 'sections': sections,
         'enabled_count': sum(item['enabled'] for item in sections),

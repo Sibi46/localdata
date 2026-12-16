@@ -6,6 +6,13 @@
   const easy = document.querySelector('[data-easy-products]');
   const originalTitle = document.title;
   const tamil = {
+    'Your city:':'உங்கள் நகரம்:',
+    'Choose your city':'உங்கள் நகரத்தைத் தேர்ந்தெடுக்கவும்',
+    'See shops and products near you.':'உங்கள் அருகிலுள்ள கடைகள் மற்றும் பொருட்களைப் பாருங்கள்.',
+    'Change city':'நகரத்தை மாற்று',
+    'Other city':'வேறு நகரம்',
+    'Enter your city':'உங்கள் நகரத்தின் பெயர்',
+    'Continue':'தொடரவும்',
     'Preparing your photos. Please wait...':'உங்கள் படங்கள் தயாராகின்றன. சிறிது காத்திருக்கவும்...',
     'Photos ready. You can create your shop.':'படங்கள் தயார். இப்போது உங்கள் கடையை உருவாக்கலாம்.',
     'Preparing your photos. Please wait, then tap Create my shop.':'படங்கள் தயாரானதும் கடையை உருவாக்கும் பட்டனை அழுத்தவும்.',
@@ -255,7 +262,7 @@
     document.documentElement.lang = language;
     document.title = home ? (language === 'ta' ? 'Local From | வந்தவாசி' : originalTitle) : easy ? `${t('Add products')} | ${document.querySelector('.easy-intro .eyebrow').textContent}` : originalTitle;
     document.querySelectorAll('[data-product-text]').forEach(element => { element.textContent = t(element.dataset.productText); });
-    document.querySelectorAll('.easy-products, [data-home-language-scope], [data-owner-language-scope], .auth-header, .site-header, .market-mobile-nav, .local-footer, .skip-link, #product-limit-dialog, #guest-account-dialog').forEach(scope => {
+    document.querySelectorAll('.easy-products, [data-home-language-scope], [data-owner-language-scope], .auth-header, .site-header, .market-mobile-nav, .local-footer, .skip-link, #product-limit-dialog, #guest-account-dialog, #city-picker, .city-current').forEach(scope => {
       const walker = document.createTreeWalker(scope, NodeFilter.SHOW_TEXT);
       while (walker.nextNode()) {
         const text = walker.currentNode;

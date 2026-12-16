@@ -8,7 +8,7 @@ from .models import AdminActivity
 def record_activity(user, section, action, target_id='', target_name='', details=None, state_name=None):
     if state_name is None:
         profile = getattr(user, 'admin_profile', None)
-        state_name = (profile.state.name if profile and profile.state_id and not profile.all_states else 'All states')
+        state_name = (profile.city_scope if profile and profile.city_scope else profile.state.name if profile and profile.state_id and not profile.all_states else 'All states')
     return AdminActivity.objects.create(
         actor=user, actor_name=user.username, section=section, action=action,
         target_id=str(target_id), target_name=str(target_name)[:250],

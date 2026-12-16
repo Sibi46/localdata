@@ -1,0 +1,1 @@
+<label for="admin-city-filter">City</label><select name="city" id="admin-city-filter"><option value="">All cities</option>{% for city in admin_city_options %}<option value="{{ city }}"{% if selected_city_filter == city %} selected{% endif %}>{{ city }}</option>{% endfor %}</select>

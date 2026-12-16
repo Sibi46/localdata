@@ -44,6 +44,9 @@ def product_list(request, food_mode=False):
     products = products.annotate(current_price=ExpressionWrapper(F('price') * (Value(100) - F('discount_percent')) / Value(100.0), output_field=DecimalField(max_digits=12, decimal_places=2)))
     ordering = {'price_low': [F('current_price').asc(nulls_last=True), '-pk'], 'price_high': [F('current_price').desc(nulls_last=True), '-pk']}.get(sort, ['-created_at', '-pk'])
     products = products.order_by(*ordering)
+    from .cities import selected_city, city_order
+    products = city_order(products, selected_city(request), 'shop__user__city', 'shop__user__pincode')
+    shops = city_order(shops, selected_city(request))
     product_page_ads = []
     if not food_mode:
         from .models import AdPost

@@ -41,6 +41,8 @@ def home(request):
     from .home_shop_preview import nearby_shops, with_product_previews
     import random
     area=selected_area(request)
+    from .cities import selected_city, city_query, city_order
+    city=selected_city(request)
     products=public_products()
     businesses=CompanyProfile.objects.filter(user__is_active=True).exclude(company_name='').select_related('user')
     if area:
@@ -53,7 +55,19 @@ def home(request):
     AdPost.objects.filter(pk__in=[ad.pk for ad in live_ads]).update(views=F('views')+1)
     banners=Advertiser.objects.filter(status='approved').exclude(banner_image='').exclude(banner_image__isnull=True)
     from jobportal.seo import metadata
-    return render(request,'index.html',{'seo':metadata(request),'home_products':home_selection(products),'business_logos':with_product_previews(nearby_shops(businesses)[:12]),
+    selected_products=home_selection(products)
+    ranked_shops=nearby_shops(businesses)
+    if city:
+        local=city_query(city,'shop__user__city','shop__user__pincode')
+        vandavasi=city_query('Vandavasi','shop__user__city','shop__user__pincode')
+        selected_products=(home_selection(products.filter(local)) + home_selection(products.filter(vandavasi).exclude(local)) + home_selection(products.exclude(local|vandavasi)))[:16]
+        ranked_shops=city_order(ranked_shops,city)
+        local_shops=city_query(city)
+        chosen_shops=list(ranked_shops.filter(local_shops)[:6])
+        chosen_shops+=list(ranked_shops.exclude(local_shops)[:12-len(chosen_shops)])
+    else:
+        chosen_shops=ranked_shops[:12]
+    return render(request,'index.html',{'seo':metadata(request),'city_has_local_listings':bool(city and chosen_shops and getattr(chosen_shops[0], '_city_rank', 2)==0),'home_products':selected_products,'business_logos':with_product_previews(chosen_shops),
         'live_ads':live_ads,'homepage_ads':[ad for ad in live_ads if ad.creative_image][:6],'advertiser_banners':banners[:6],'query':request.GET.get('q','')})
 
 
@@ -313,6 +327,8 @@ def business_list(request):
         businesses = ordered_shops(businesses, ['company_name', 'pk'])
     else:
         businesses = businesses.order_by(*ordering)
+    from .cities import selected_city, city_order
+    businesses = city_order(businesses, selected_city(request))
     return render(request, 'business_list.html', {
         'sort': sort, 'following_only': following_only,
         'followed_business_ids': set(BusinessFollow.objects.filter(user=request.user).values_list('company_id', flat=True)) if request.user.is_authenticated else set(),

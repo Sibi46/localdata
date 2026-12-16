@@ -59,7 +59,11 @@ def all_products(request):
     if query:
         records = records.filter(Q(name__icontains=query) | Q(shop__company_name__icontains=query) |
                                  Q(category__icontains=query) | Q(shop__company_id__icontains=query))
-    return render(request, 'pilot_admin/all_products.html', {'tab': 'products', 'query': query,
+    from .cities import admin_city_options, city_query
+    city=request.GET.get('city','').strip()[:100]
+    if city:
+        records=records.filter(city_query(city,'shop__user__city','shop__user__pincode'))
+    return render(request, 'pilot_admin/all_products.html', {'tab': 'products', 'query': query, 'selected_city_filter':city, 'admin_city_options':admin_city_options(),
         'page': Paginator(records, 24).get_page(request.GET.get('page'))})
 
 

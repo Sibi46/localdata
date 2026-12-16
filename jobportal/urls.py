@@ -1,3 +1,4 @@
+from jobs import cities
 from django.contrib import admin
 from django.urls import path, include
 from django.conf import settings
@@ -35,6 +36,8 @@ from django.contrib.sitemaps import views as sitemap_views
 from .seo import SITEMAPS, robots, sitemap_index
 
 urlpatterns = [
+    path('city/select/', cities.choose, name='city_select'),
+    path('super-admin/cities/', cities.stats, name='city_stats'),
     path('estates/', estates.browse, name='estate_browse'),
     path('estates/mine/', estates.mine, name='estate_mine'),
     path('estates/add/', estates.submit, name='estate_add'),

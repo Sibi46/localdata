@@ -40,7 +40,7 @@ class PilotAdminTests(TestCase):
     def test_login_requires_superadmin_password_and_active_account(self):
         url = reverse('pilot_admin_login')
         response = self.client.post(url, {'phone': self.customer.phone, 'password': 'Test-password-273'})
-        self.assertContains(response, 'Invalid superadmin')
+        self.assertContains(response, 'Invalid LocalFrom Admin')
         self.assertNotIn('_auth_user_id', self.client.session)
         self.assertRedirects(self.client.post(url, {'phone': self.admin.phone, 'password': 'Test-password-273'}), reverse('super_admin_dashboard'))
         self.assertIn('no-store', self.client.get(reverse('super_admin_dashboard'))['Cache-Control'])
@@ -48,7 +48,7 @@ class PilotAdminTests(TestCase):
         self.client.post(reverse('pilot_admin_logout'))
         self.admin.is_active = False
         self.admin.save()
-        self.assertContains(self.client.post(url, {'phone': self.admin.phone, 'password': 'Test-password-273'}), 'Invalid superadmin')
+        self.assertContains(self.client.post(url, {'phone': self.admin.phone, 'password': 'Test-password-273'}), 'Invalid LocalFrom Admin')
 
     def test_login_throttle(self):
         for _ in range(5):
@@ -64,7 +64,7 @@ class PilotAdminTests(TestCase):
             self.assertRedirects(response,reverse('super_admin_dashboard'))
         self.client.logout()
         response=self.client.post(reverse('pilot_admin_login'),{'phone':self.customer.phone,'password':' Test-password-273 '})
-        self.assertContains(response,'Invalid superadmin')
+        self.assertContains(response,'Invalid LocalFrom Admin')
         self.assertNotIn('_auth_user_id',self.client.session)
 
     def test_lists_search_details_and_unpublished_shop_content(self):

@@ -96,12 +96,21 @@ def overview(request, tab):
         if query:
             records = records.filter(Q(company_name__icontains=query) | Q(company_id__icontains=query) | Q(user__phone__icontains=query) | Q(user__business_phone__icontains=query) | Q(user__city__icontains=query) | Q(user__pincode__icontains=query))
     else:
-        records = User.objects.select_related('company').order_by('-date_joined', '-pk')
+        records = User.objects.select_related('company', 'browsing_city').order_by('-date_joined', '-pk')
         if query:
             records = records.filter(Q(first_name__icontains=query) | Q(last_name__icontains=query) | Q(username__icontains=query) | Q(phone__icontains=query) | Q(email__icontains=query) | Q(city__icontains=query) | Q(pincode__icontains=query))
+    from .cities import city_query, admin_city_options
+    from .models import CityPreference
+    selected = request.GET.get('city','').strip()[:100]
+    if selected:
+        if tab == 'shops':
+            records = records.filter(city_query(selected))
+        else:
+            records = records.filter(browsing_city__city__iexact=selected)
+    city_filters = admin_city_options()
     page = Paginator(records, 20).get_page(request.GET.get('page'))
     return render(request, 'pilot_admin/overview.html', {
-        'tab': tab, 'q': query, 'page': page,
+        'tab': tab, 'q': query, 'page': page, 'selected_city_filter':selected, 'admin_city_options':city_filters,
         'user_count': User.objects.count(), 'shop_count': CompanyProfile.objects.count(),
         'product_count': Product.objects.count(),
     })

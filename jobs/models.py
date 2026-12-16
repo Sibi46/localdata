@@ -680,6 +680,7 @@ class AdminProfile(models.Model):
     district     = models.ForeignKey(District, null=True, blank=True, on_delete=models.SET_NULL, related_name='district_admin_profiles')
     appointed_by = models.ForeignKey(User, null=True, blank=True, on_delete=models.SET_NULL, related_name='appointed_admins')
     notes        = models.TextField(blank=True)
+    city_scope = models.CharField(max_length=100, blank=True)
     all_states   = models.BooleanField(default=False)
     sections     = models.JSONField(default=list, blank=True)
     is_active    = models.BooleanField(default=True)
@@ -1224,3 +1225,11 @@ class ShopCallVisit(models.Model):
 
 # Property models remain part of the existing jobs application.
 from .estates_models import EstateListing, EstatePhoto
+
+
+class CityPreference(models.Model):
+    visitor = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    user = models.OneToOneField(User, null=True, blank=True, on_delete=models.SET_NULL, related_name='browsing_city')
+    city = models.CharField(max_length=100, db_index=True)
+    first_selected = models.DateTimeField(auto_now_add=True)
+    last_selected = models.DateTimeField(auto_now=True)

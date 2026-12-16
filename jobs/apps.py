@@ -6,5 +6,6 @@ class JobsConfig(AppConfig):
     name = 'jobs'
 
     def ready(self):
+        from . import cities  # noqa: F401
         from . import admin_activity  # noqa: F401
         from . import production_checks  # noqa: F401

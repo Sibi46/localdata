@@ -1,5 +1,5 @@
 """Bounded product previews and live offer indicators for nearby shops."""
-from django.db.models import Exists, OuterRef, Prefetch, Q
+from django.db.models import Exists, OuterRef, Prefetch, Q, prefetch_related_objects
 from django.utils import timezone
 from .models import LocalOffer
 from .shop import public_products
@@ -17,5 +17,8 @@ def nearby_shops(shops):
 
 
 def with_product_previews(shops):
-    return shops.prefetch_related(Prefetch('products',
-        queryset=public_products().order_by('?')[:3], to_attr='preview_products'))
+    preview=Prefetch('products', queryset=public_products().order_by('?')[:3], to_attr='preview_products')
+    if isinstance(shops, list):
+        prefetch_related_objects(shops, preview)
+        return shops
+    return shops.prefetch_related(preview)

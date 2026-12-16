@@ -12,7 +12,7 @@
   }
   document.addEventListener('click', event => {
     const control = event.target.closest('a, button, input[type="submit"]');
-    if (!control || control.closest('.skip-link, #guest-account-dialog, [data-hospital-launch], #hospital-launch-dialog')) return;
+    if (!control || control.closest('.skip-link, #guest-account-dialog, [data-hospital-launch], #hospital-launch-dialog, [data-city-open], #city-picker')) return;
     let next = '/';
     if (control.matches('a')) {
       const url = new URL(control.href, location.href);
@@ -25,6 +25,7 @@
     register(event, next);
   }, true);
   document.addEventListener('submit', event => {
+    if(event.target.matches('[data-city-form]'))return;
     const url = new URL(event.target.action, location.href);
     if (event.target.method.toLowerCase() === 'get') {
       url.search = new URLSearchParams(new FormData(event.target)).toString();

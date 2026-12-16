@@ -79,6 +79,9 @@ def selected_area(request):
             request.session['offers_pincode'] = explicit
             request.session['news_pincode'] = explicit
             return explicit
+    from .cities import selected_city
+    if selected_city(request):
+        return ''
     user = request.user
     return request.session.get('active_pincode', user.pincode if user.is_authenticated else '')
 

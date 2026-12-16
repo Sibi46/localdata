@@ -1,3 +1,4 @@
+from .cities import city_context
 from django.utils import timezone
 from django.conf import settings
 from .models import Advertisement
@@ -39,6 +40,7 @@ def site_ads(request):
         preference=LocalFromFollow.objects.filter(user=request.user).values('is_following','prompt_dismissed').first()
         show_follow_prompt=not preference or not preference['prompt_dismissed']
     return {
+        **city_context(request),
         'local_from_instagram_url':settings.LOCAL_FROM_INSTAGRAM_URL,
         'local_from_whatsapp_channel_url':settings.LOCAL_FROM_WHATSAPP_CHANNEL_URL,
         'show_local_from_follow_prompt':show_follow_prompt,
