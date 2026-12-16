@@ -330,7 +330,7 @@ def business_list(request):
     from .cities import selected_city, city_order
     businesses = city_order(businesses, selected_city(request))
     return render(request, 'business_list.html', {
-        'sort': sort, 'following_only': following_only,
+        'sort': sort, 'following_only': following_only, 'compact_directory':True,
         'followed_business_ids': set(BusinessFollow.objects.filter(user=request.user).values_list('company_id', flat=True)) if request.user.is_authenticated else set(),
         'businesses': Paginator(businesses, 30).get_page(request.GET.get('page')),
         'pincode': pincode, 'query': query,
