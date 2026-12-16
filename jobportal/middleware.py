@@ -4,7 +4,7 @@ from django.shortcuts import redirect
 
 # Authentication, onboarding, legal information, and assets remain reachable.
 PUBLIC_PREFIXES = (
-    '/city/select/',
+    '/city/select/','/home/feed/',
     '/about/','/terms/','/privacy/','/register/','/login/','/logout/',
     '/forgot-password/','/reset-password/','/super-admin/login/','/admin-workspace/login/',
     '/admin/','/static/','/api/pincode/','/api/send-otp/','/api/verify-otp/',

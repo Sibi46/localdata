@@ -1,3 +1,4 @@
+from jobs import home_feed
 from jobs import cities
 from django.contrib import admin
 from django.urls import path, include
@@ -36,6 +37,7 @@ from django.contrib.sitemaps import views as sitemap_views
 from .seo import SITEMAPS, robots, sitemap_index
 
 urlpatterns = [
+    path('home/feed/', home_feed.feed, name='home_feed'),
     path('city/select/', cities.choose, name='city_select'),
     path('super-admin/cities/', cities.stats, name='city_stats'),
     path('estates/', estates.browse, name='estate_browse'),

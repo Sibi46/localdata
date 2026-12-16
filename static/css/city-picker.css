@@ -77,3 +77,5 @@ html body.market-home .home-shop-card .home-shop-offer-badge{font-size:9px!impor
  html body.market-home .home-shop-card .home-shop-product-image{height:45px!important;max-height:45px!important}
  html body.market-home .home-shop-card .home-shop-visit{margin-top:6px!important;padding-top:5px!important}
 }
+
+.city-current{justify-content:flex-start;gap:4px}.city-current button{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;width:34px;min-width:34px;height:34px;min-height:34px;padding:7px;border:0;border-radius:50%;background:transparent;color:#285f66}.city-current button:hover{background:#e4f0ed}.city-current button:focus-visible{outline:2px solid #267b70;outline-offset:2px}.city-current button svg{display:block;width:16px;height:16px}

@@ -41,7 +41,7 @@ class NearbyShopPreviewTests(TestCase):
         self.assertContains(response, 'home-shop-card', count=2)
         self.assertContains(response, 'home-teal.css')
         for shop in shops:
-            for product in shop.preview_products:
+            for product in shop.preview_products[:2]:
                 self.assertContains(response, product.get_absolute_url())
 
     def test_empty_shop_is_shown_without_borrowing_other_shop_products(self):

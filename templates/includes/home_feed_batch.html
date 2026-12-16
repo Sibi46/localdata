@@ -1,0 +1,4 @@
+{% if feed_products or feed_shops %}<div class="home-feed-batch">
+{% if feed_products %}<section class="home-feed-product-section"><h3>More local products</h3><ul class="home-feed-products" aria-label="More local products">{% for product in feed_products %}{% include 'shop/home_product_card.html' %}{% endfor %}</ul></section>{% endif %}
+{% if feed_shops %}<section class="home-feed-shop-section"><h3>More shops near you</h3><div class="home-shops-grid">{% for business in feed_shops %}{% include 'shop/home_shop_card.html' %}{% endfor %}</div></section>{% endif %}
+</div>{% endif %}

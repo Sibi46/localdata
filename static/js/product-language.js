@@ -6,6 +6,18 @@
   const easy = document.querySelector('[data-easy-products]');
   const originalTitle = document.title;
   const tamil = {
+    'Post an Ad':'விளம்பரம் பதிவு செய்',
+    'Manage my shop':'என் கடையை நிர்வகிக்க',
+    'Discover local':'உள்ளூரில் கண்டறியுங்கள்',
+    'View more shops':'மேலும் கடைகளைப் பார்க்க',
+    'Load more products and shops':'மேலும் பொருட்கள் மற்றும் கடைகளைப் பார்க்க',
+    'More local products':'மேலும் உள்ளூர் பொருட்கள்',
+    'More shops near you':'அருகிலுள்ள மேலும் கடைகள்',
+    'Loading more local finds...':'மேலும் பொருட்கள் ஏற்றப்படுகின்றன...',
+    'Could not load more. Please try again.':'ஏற்ற முடியவில்லை. மீண்டும் முயற்சிக்கவும்.',
+    'Reload this page to continue.':'தொடர இந்தப் பக்கத்தை மீண்டும் திறக்கவும்.',
+    'Refresh page':'பக்கத்தை மீண்டும் திறக்கவும்',
+    'You have seen all available listings.':'தற்போது உள்ள அனைத்து பதிவுகளையும் பார்த்துவிட்டீர்கள்.',
     'Your city:':'உங்கள் நகரம்:',
     'Choose your city':'உங்கள் நகரத்தைத் தேர்ந்தெடுக்கவும்',
     'See shops and products near you.':'உங்கள் அருகிலுள்ள கடைகள் மற்றும் பொருட்களைப் பாருங்கள்.',

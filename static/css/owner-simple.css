@@ -35,3 +35,5 @@
 [data-shop-dashboard] .item-actions .product-visibility-switch[aria-checked="true"]{background:#eaf7ef;border-color:#a3d4b7;color:#14613a}
 .product-visibility-switch[aria-checked="true"] .visibility-track{background:#21834f}.product-visibility-switch[aria-checked="true"] .visibility-track::after{left:17px}
 .product-visibility-switch:focus-visible{outline:2px solid #7350ac;outline-offset:3px}
+
+.account-shop-cta .account-post-ad{margin-top:10px;background:#fff0ad;color:#654c0c;border:1px solid #e6cd75}
