@@ -1,5 +1,5 @@
 {% load static %}{% if show_city_picker %}
-<link rel="stylesheet" href="{% static 'css/city-picker.css' %}?v=2">
+<link rel="stylesheet" href="{% static 'css/city-picker.css' %}?v=3">
 <div class="city-current"><span>Your city: <strong data-product-content>{{ browsing_city|default:'Choose your city' }}</strong></span><button type="button" data-city-open>Change city</button></div>
 <dialog class="city-picker" id="city-picker" aria-labelledby="city-picker-title" data-city-required="{{ city_selection_needed|yesno:'true,false' }}"{% if city_selection_needed %} open{% endif %}>
   <div class="city-picker-handle" aria-hidden="true"></div><div class="city-picker-heading"><div class="city-picker-intro"><span class="city-picker-pin" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0Z" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="10" r="2.5" stroke="currentColor" stroke-width="1.8"/></svg></span><div><h2 id="city-picker-title" tabindex="-1" autofocus>Choose your city</h2><p>See shops and products near you.</p></div></div>{% if not city_selection_needed %}<button type="button" data-city-close aria-label="Close city selection">&#215;</button>{% endif %}</div>

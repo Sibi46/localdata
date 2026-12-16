@@ -41,3 +41,39 @@
 .city-options label{display:block}.city-options input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;z-index:1;cursor:pointer}
 
 .market-home .home-product-card .home-product-city{grid-column:2;grid-row:4;line-height:1.4}.market-location>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.city-current>span{min-width:0;max-width:100%;overflow-wrap:anywhere}
+
+/* Compact shop cards: scoped rules win over the global readability styles. */
+html body.market-home .home-shops-grid{align-items:start!important;gap:10px!important}
+html body.market-home .home-shops-grid .home-shop-card{box-sizing:border-box;display:flex;flex-direction:column;min-width:0;width:100%;min-height:0;overflow:hidden;padding:9px!important;border-radius:14px!important}
+html body.market-home .home-shop-card .home-shop-banner{width:calc(100% + 18px)!important;height:85px!important;min-height:0!important;max-height:85px!important;aspect-ratio:auto!important;margin:-9px -9px 9px!important;border-radius:0!important;flex-shrink:0}
+html body.market-home .home-shop-card .home-shop-banner img{width:100%!important;height:100%!important;object-fit:cover;object-position:center}
+html body.market-home .home-shop-card .home-shop-heading{display:grid;grid-template-columns:30px minmax(0,1fr);align-items:center;gap:7px!important;margin:0 0 7px!important;padding:0;min-width:0}
+html body.market-home .home-shop-card .home-shop-avatar{width:30px!important;height:30px!important;min-width:30px!important;border-radius:8px;font-size:16px}
+html body.market-home .home-shop-card .home-shop-heading-arrow{display:none}
+html body.market-home .home-shop-card .home-shop-heading h3{font-size:13px!important;line-height:1.3!important;margin:0 0 3px!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+html body.market-home .home-shop-card .home-shop-heading p{font-size:10px!important;line-height:1.35!important;margin:0!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body.market-home .home-shop-card .home-shop-postcode{display:none}
+html body.market-home .home-shop-card .home-shop-categories{height:17px;max-height:17px;margin:0 0 7px;overflow:hidden}
+html body.market-home .home-shop-card .home-shop-categories .shop-category-tags{gap:4px;margin:0;flex-wrap:nowrap}
+html body.market-home .home-shop-card .home-shop-categories .shop-category-tag{font-size:9px!important;line-height:1.3!important;padding:2px 5px;white-space:nowrap;flex-shrink:0}
+html body.market-home .home-shop-card .home-shop-products{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important;padding:0!important;margin:0}
+html body.market-home .home-shop-card .home-shop-product{display:flex!important;flex-direction:column!important;gap:3px!important;min-width:0;text-align:left}
+html body.market-home .home-shop-card .home-shop-product:nth-child(n+3){display:none!important}
+html body.market-home .home-shop-card .home-shop-product-image{width:100%!important;height:65px!important;max-height:65px!important;aspect-ratio:auto!important;grid-row:auto!important;border-radius:8px}
+html body.market-home .home-shop-card .home-shop-product-image img{display:block;width:100%;height:100%;padding:2px;object-fit:contain}
+html body.market-home .home-shop-card .home-shop-product strong{font-size:10px!important;line-height:1.3!important;min-height:0;margin:0;align-self:stretch;-webkit-line-clamp:1}
+html body.market-home .home-shop-card .home-shop-product-price{font-size:11px!important;line-height:1.35!important;align-self:stretch}
+html body.market-home .home-shop-card .home-shop-price-note{font-size:9px!important;line-height:1.35!important;align-self:stretch}
+html body.market-home .home-shop-card .home-shop-visit{margin:8px 0 0!important;padding:7px 0 0!important;font-size:10px!important;line-height:1.3!important}
+html body.market-home .home-shop-card .home-shop-offer-badge{font-size:9px!important;line-height:1.3!important;margin:0 0 6px;padding:3px 5px;align-self:flex-start}
+@media(max-width:640px){html body.market-home .home-shop-card .home-shop-banner{height:67px!important;max-height:67px!important}html body.market-home .home-shop-card .home-shop-heading h3{font-size:12px!important}html body.market-home .home-shop-card .home-shop-product-image{height:53px!important;max-height:53px!important}}
+
+@media(max-width:640px){
+ html body.market-home .home-shops-grid .home-shop-card{padding:7px!important}
+ html body.market-home .home-shop-card .home-shop-banner{width:calc(100% + 14px)!important;height:56px!important;max-height:56px!important;margin:-7px -7px 7px!important}
+ html body.market-home .home-shop-card .home-shop-heading{grid-template-columns:26px minmax(0,1fr);gap:6px!important;margin-bottom:5px!important}
+ html body.market-home .home-shop-card .home-shop-avatar{width:26px!important;height:26px!important;min-width:26px!important}
+ html body.market-home .home-shop-card .home-shop-categories{height:15px;max-height:15px;margin-bottom:4px}
+ html body.market-home .home-shop-card .home-shop-product-image{height:45px!important;max-height:45px!important}
+ html body.market-home .home-shop-card .home-shop-visit{margin-top:6px!important;padding-top:5px!important}
+}
