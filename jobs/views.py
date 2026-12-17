@@ -55,6 +55,7 @@ def home(request):
     AdPost.objects.filter(pk__in=[ad.pk for ad in live_ads]).update(views=F('views')+1)
     banners=Advertiser.objects.filter(status='approved').exclude(banner_image='').exclude(banner_image__isnull=True)
     from jobportal.seo import metadata
+    from .home_offers import home_offers
     selected_products=home_selection(products)
     ranked_shops=nearby_shops(businesses)
     if city:
@@ -67,7 +68,7 @@ def home(request):
         chosen_shops+=list(ranked_shops.exclude(local_shops)[:12-len(chosen_shops)])
     else:
         chosen_shops=ranked_shops[:12]
-    return render(request,'index.html',{'seo':metadata(request),'city_has_local_listings':bool(city and chosen_shops and getattr(chosen_shops[0], '_city_rank', 2)==0),'home_products':selected_products,'home_has_more_shops':businesses.count()>6,'business_logos':with_product_previews(chosen_shops),
+    return render(request,'index.html',{'seo':metadata(request),'city_has_local_listings':bool(city and chosen_shops and getattr(chosen_shops[0], '_city_rank', 2)==0),'home_products':selected_products,'home_shop_offers':home_offers(request),'home_has_more_shops':businesses.count()>6,'business_logos':with_product_previews(chosen_shops),
         'live_ads':live_ads,'homepage_ads':[ad for ad in live_ads if ad.creative_image][:6],'advertiser_banners':banners[:6],'query':request.GET.get('q','')})
 
 

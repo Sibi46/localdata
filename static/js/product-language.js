@@ -6,6 +6,11 @@
   const easy = document.querySelector('[data-easy-products]');
   const originalTitle = document.title;
   const tamil = {
+    'Shop offer':'கடைச் சலுகை',
+    'View offer':'சலுகையைப் பார்க்க',
+    'Offer':'சலுகை',
+    'Explore local shops':'உள்ளூர் கடைகளைப் பாருங்கள்',
+    'View shops':'கடைகளைப் பார்க்க',
     'Filter & sort':'வடிகட்டி வரிசைப்படுத்து',
     'Shops near you':'அருகிலுள்ள கடைகள்',
     'Find shops':'கடைகளைத் தேடு',

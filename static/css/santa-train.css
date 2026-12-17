@@ -1,0 +1,8 @@
+/* Decorative Christmas train, confined below the search bar. */
+.santa-train-stage{position:relative;isolation:isolate;overflow:hidden;contain:layout paint;height:96px;width:100%;max-width:100%;margin:4px 0 0;pointer-events:none}
+.santa-train-runner{position:absolute;inset:0;display:flex;align-items:flex-end;width:100%;animation:santa-train-ride 16s linear -6s infinite;will-change:transform}
+.santa-train-art{display:block;flex-shrink:0;width:270px;height:90px;max-width:none;object-fit:contain;animation:santa-train-bob 1.2s ease-in-out infinite}
+@keyframes santa-train-ride{from{transform:translateX(100%)}to{transform:translateX(-280px)}}
+@keyframes santa-train-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+@media(max-width:640px){.santa-train-stage{height:78px;margin-top:3px}.santa-train-art{width:230px;height:77px}}
+@media(prefers-reduced-motion:reduce){.santa-train-runner{animation:none;transform:none;justify-content:center;will-change:auto}.santa-train-art{animation:none;transform:none}}

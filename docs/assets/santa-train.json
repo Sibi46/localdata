@@ -1,0 +1,6 @@
+{
+  "tool": "built-in image_gen",
+  "asset": "static/images/christmas-santa-train.webp",
+  "prompt": "Create one original festive website animation asset: a cute Christmas toy train shown perfectly side-on, locomotive facing LEFT, with Santa Claus clearly visible driving the locomotive. Dark forest-green locomotive with red and gold trim, red wheels with gold spokes, small white snow caps. Two connected small carriages trail to its RIGHT: one carries a cheerful snowman and a decorated Christmas tree, the other carries red/gold gift boxes. Friendly polished flat/soft 3D cartoon illustration for a local Indian shopping website. All of train fully visible including wheels and couplings, generous tiny clear margin, strongly readable when displayed only 260px wide and 85px high. Very wide horizontal 3.5:1 composition. Train and characters only, genuinely TRANSPARENT alpha background, no ground, no landscape, no snowfield, no text, no logos, no frames, no UI screenshot. A little puff of white steam above chimney is okay. Clean simple forms, warm expressive Santa face, crisp red green gold white palette.",
+  "processing": "Resized and encoded as WebP preserving alpha. Animation uses CSS transforms and respects reduced motion."
+}

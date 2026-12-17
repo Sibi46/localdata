@@ -12,7 +12,7 @@
   }
   document.addEventListener('click', event => {
     const control = event.target.closest('a, button, input[type="submit"]');
-    if (!control || control.closest('.skip-link, #guest-account-dialog, [data-hospital-launch], #hospital-launch-dialog, [data-city-open], #city-picker, [data-home-load-more], [data-home-more-shops]')) return;
+    if (!control || control.closest('.skip-link, #guest-account-dialog, [data-hospital-launch], #hospital-launch-dialog, [data-city-open], #city-picker, [data-home-load-more], [data-home-more-shops], [data-home-offer-control]')) return;
     let next = '/';
     if (control.matches('a')) {
       const url = new URL(control.href, location.href);
