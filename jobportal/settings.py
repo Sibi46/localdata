@@ -101,6 +101,7 @@ ANTHROPIC_API_KEY = os.environ.get('ANTHROPIC_API_KEY', '')
 GROQ_API_KEY = os.environ.get('GROQ_API_KEY', '')
 GOOGLE_MAPS_KEY = os.environ.get('GOOGLE_MAPS_KEY', '')
 TWO_FACTOR_API_KEY = os.environ.get('TWO_FACTOR_API_KEY', '')
+TWO_FACTOR_API_MODE = os.environ.get('TWO_FACTOR_API_MODE', 'sms').strip().lower()
 TWO_FACTOR_OTP_TEMPLATE = os.environ.get('TWO_FACTOR_OTP_TEMPLATE', 'OTP1')
 
 # Only a trusted reverse proxy may reach the application. It must overwrite

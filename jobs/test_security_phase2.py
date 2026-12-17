@@ -228,7 +228,7 @@ class AccountOTPSecurityTests(TestCase):
 
 
 class OTPTransportTests(TestCase):
-    @override_settings(OTP_DELIVERY_ENABLED=True, TWO_FACTOR_API_KEY='synthetic-key', TWO_FACTOR_OTP_TEMPLATE='TEST')
+    @override_settings(OTP_DELIVERY_ENABLED=True, TWO_FACTOR_API_MODE='json', TWO_FACTOR_API_KEY='synthetic-key', TWO_FACTOR_OTP_TEMPLATE='TEST')
     def test_provider_posts_code_outside_url_and_requires_success(self):
         with patch('jobs.otp_security.requests.post', return_value=Mock(ok=True, json=lambda: {'status': 'sent'})) as send:
             self.assertTrue(otp.deliver_code('9876502001', '123456'))

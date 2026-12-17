@@ -57,7 +57,7 @@ def recover(request):
     form_class={'phone':RecoveryPhoneForm,'otp':OTPForm,'password':PasswordForm}[step]
     form=form_class(request.POST if request.method=='POST' else None,**({'user':user} if step=='password' else {'initial':{'phone':request.GET.get('phone','')}} if step=='phone' else {}))
     if request.method=='POST' and request.POST.get('action')=='resend' and pending and step=='otp':
-        if issue_code(request,user,pending['phone']):messages.success(request,'A new OTP is ready. Use the latest code shown below.')
+        if issue_code(request,user,pending['phone']):messages.success(request,'A new OTP is ready. Use the latest code sent to your phone.')
         else:messages.error(request,'Too many OTP requests. Please try again in 10 minutes.')
         return redirect('forgot_password')
     if request.method=='POST' and form.is_valid():
@@ -85,7 +85,7 @@ def recover(request):
                 messages.error(request,'Too many incorrect attempts. Start again to get a new OTP.')
                 return redirect('forgot_password')
             request.session['password_recovery']=pending
-            form.add_error('otp','That OTP is incorrect. Enter the code shown above.')
+            form.add_error('otp','That OTP is incorrect. Enter the latest OTP sent to your phone.')
         else:
             with transaction.atomic():
                 current=User.objects.select_for_update().filter(pk=pending['user_id']).first()

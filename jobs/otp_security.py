@@ -6,6 +6,7 @@ No code, provider response, or credentials are logged.
 import re
 import secrets
 import time
+from urllib.parse import quote
 
 import requests
 from django.conf import settings
@@ -52,7 +53,7 @@ def response_metadata(pending=None):
 
 
 def deliver_code(phone, code):
-    """2Factor's JSON API keeps secrets out of request URLs and access logs."""
+    """Send server-side only; never expose provider URLs or exceptions."""
     if not getattr(settings, 'OTP_DELIVERY_ENABLED', True):
         return False
     key = settings.TWO_FACTOR_API_KEY
@@ -60,15 +61,27 @@ def deliver_code(phone, code):
     if not key or not template:
         return False
     try:
-        response = requests.post(
-            'https://2factor.in/API/V1/OTP/SEND',
-            headers={'X-API-Key': key},
-            json={'to': '+91' + phone, 'template_name': template, 'var1': code},
-            timeout=10, allow_redirects=False,
-        )
+        mode = getattr(settings, 'TWO_FACTOR_API_MODE', 'sms')
+        if mode == 'sms':
+            if not PHONE.fullmatch(phone or '') or not re.fullmatch(r'[0-9]{6}', code or ''):
+                return False
+            # This legacy provider API embeds secrets in the path. Do not log it.
+            parts = [key, 'SMS', phone, code, template]
+            url = 'https://2factor.in/API/V1/' + '/'.join(quote(part, safe='') for part in parts)
+            response = requests.post(url, timeout=(3.05, 10), allow_redirects=False)
+        elif mode == 'json':
+            response = requests.post(
+                'https://2factor.in/API/V1/OTP/SEND',
+                headers={'X-API-Key': key},
+                json={'to': '+91' + phone, 'template_name': template, 'var1': code},
+                timeout=(3.05, 10), allow_redirects=False,
+            )
+        else:
+            return False
         payload = response.json()
         return response.ok and isinstance(payload, dict) and (
-            payload.get('status') == 'sent' or payload.get('Status') == 'Success')
+            (mode == 'json' and payload.get('status') == 'sent')
+            or payload.get('Status') == 'Success')
     except (requests.RequestException, ValueError, TypeError):
         return False
 
