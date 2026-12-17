@@ -57,3 +57,14 @@ class HomeOfferCardsTests(TestCase):
         self.offer(title='Other day',valid_days=names[(day+1)%7])
         LocalOffer.objects.create(business_name='No owner',title='Unowned',discount_text='99% OFF')
         self.assertEqual([o.pk for o in self.client.get('/').context['home_shop_offers']],[today.pk])
+
+    def test_uploaded_image_and_different_shops_before_repeats(self):
+        first=self.offer(0,image='offers/poster.jpg')
+        self.offer(0,title='Same shop second offer')
+        other=self.offer(1)
+        response=self.client.get('/')
+        offers=response.context['home_shop_offers']
+        self.assertEqual(len({o.owner_id for o in offers[:2]}),2)
+        self.assertContains(response,'class="home-offer-image"')
+        self.assertContains(response,first.image.url)
+        self.assertContains(response,reverse('offer_store',args=[other.pk]))

@@ -18,14 +18,14 @@ def home_offers(request):
         offers=offers.filter(owner__pincode=area)
     offers=city_order(offers,selected_city(request),'owner__city','owner__pincode')
     pool=list(offers[:60])
+    # Show different shops before repeating any shop, preserving city priority.
     result=[]
-    ranks=sorted({getattr(offer,'_city_rank',0) for offer in pool})
-    for rank in ranks:
-        seen=set();extra=[]
-        for offer in pool:
-            if getattr(offer,'_city_rank',0)!=rank:continue
-            if offer.owner_id not in seen:
-                result.append(offer);seen.add(offer.owner_id)
-            else:extra.append(offer)
-        result.extend(extra)
-    return result[:6]
+    extra=[]
+    seen=set()
+    for offer in pool:
+        if offer.owner_id in seen:
+            extra.append(offer)
+        else:
+            result.append(offer)
+            seen.add(offer.owner_id)
+    return (result+extra)[:6]
