@@ -19,6 +19,9 @@ class TargetsForm(forms.Form):
         self.fields['plan'].choices = [(key, f'{label} - INR {amount//100} / '+('3 months' if key=='membership' else '30 days')) for key,(label,amount) in plans.items() if key!='membership' or not self.company or self.company.membership_required]
         self.fields['products'].queryset = Product.objects.filter(shop__user=user, is_active=True)
         self.fields['offer'].queryset = LocalOffer.objects.filter(owner=user, is_active=True)
+        self.fields['ad'].label='Your ad application'
+        self.fields['ad'].empty_label='Select your ad'
+        self.fields['ad'].label_from_instance=lambda ad: ad.title or ad.company_name
         self.fields['ad'].queryset = AdPost.objects.filter(user=user).exclude(status='rejected')
 
     def clean(self):
