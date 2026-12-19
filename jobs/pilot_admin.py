@@ -186,6 +186,11 @@ class AdReviewForm(forms.Form):
     def __init__(self, *args, ad=None, **kwargs):
         self.ad = ad
         super().__init__(*args, **kwargs)
+        if ad and ad.payment_required:
+            self.fields['decision'].choices=[('design','Save design for payment approval'),('reject','Request changes')]
+            self.fields['placement'].disabled=True
+            self.fields['starts_at'].disabled=True
+            self.fields['ends_at'].disabled=True
 
     def clean_creative_image(self):
         from .shop_forms import check_image
@@ -196,6 +201,8 @@ class AdReviewForm(forms.Form):
         if data.get('decision')=='reject' and not data.get('note'):
             self.add_error('note','Add a reason so the applicant knows what to change.')
         start, end = data.get('starts_at'), data.get('ends_at')
+        if data.get('decision')=='design' and not data.get('creative_image') and not getattr(self.ad,'creative_image',None):
+            self.add_error('creative_image','Upload the final banner design.')
         if data.get('decision') == 'approve':
             if data.get('placement') in ('products', 'both') and not data.get('creative_image') and not getattr(self.ad, 'creative_image', None):
                 self.add_error('creative_image', 'Upload a designed banner for the Products page placement.')
@@ -219,6 +226,12 @@ def ad_detail(request, pk):
             if ad.status != 'pending':
                 messages.info(request,'This application has already been reviewed.')
                 return redirect('pilot_admin_ad',pk=pk)
+            if form.cleaned_data['decision']=='design':
+                if form.cleaned_data.get('creative_image'):
+                    ad.creative_image=form.cleaned_data['creative_image']
+                    ad.save(update_fields=['creative_image'])
+                messages.success(request,'Design saved. Approve the captured payment in Payments & promotions to start the 30-day banner.')
+                return redirect('admin_payments')
             if form.cleaned_data['decision']=='approve':
                 ad.placement=form.cleaned_data.get('placement') or 'home'
                 ad.status='approved'

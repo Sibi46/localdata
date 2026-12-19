@@ -36,7 +36,17 @@ from jobs import local_ride
 from django.contrib.sitemaps import views as sitemap_views
 from .seo import SITEMAPS, robots, sitemap_index
 
+from jobs import payments, payment_webhooks
+
 urlpatterns = [
+    path('api/razorpay/webhook/', payment_webhooks.webhook, name='razorpay_webhook'),
+    path('super-admin/payments/', payments.admin_payments, name='admin_payments'),
+    path('super-admin/payments/<int:pk>/review/', payments.review_payment, name='review_payment'),
+    path('super-admin/payments/<int:pk>/refund/', payments.refund_payment, name='refund_payment'),
+    path('super-admin/payments/<int:pk>/reconcile/', payments.reconcile_payment, name='reconcile_payment'),
+    path("payments/", payments.checkout, name="payment_checkout"),
+    path("api/create-order", payments.create_order, name="payment_create_order"),
+    path("api/verify-payment", payments.verify_payment, name="payment_verify"),
     path('home/feed/', home_feed.feed, name='home_feed'),
     path('city/select/', cities.choose, name='city_select'),
     path('super-admin/cities/', cities.stats, name='city_stats'),

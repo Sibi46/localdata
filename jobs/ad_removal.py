@@ -65,6 +65,9 @@ class RepublishAdForm(forms.Form):
 @require_http_methods(['GET', 'POST'])
 def republish(request, pk):
     ad = get_object_or_404(AdPost.objects.select_related('user'), pk=pk)
+    if ad.payment_required:
+        messages.info(request,'Review this paid banner through Payments & promotions.')
+        return redirect('admin_payments')
     if ad.status != 'removed':
         messages.info(request, 'Only a removed ad can be republished here.')
         return redirect('pilot_admin_ad', pk=pk)

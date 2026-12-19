@@ -16,6 +16,8 @@ class ScheduledAdTests(TestCase):
     def application(self):
         self.submit()
         ad=AdPost.objects.get()
+        # These scheduling regressions exercise pre-checkout legacy applications.
+        ad.payment_required=False;ad.save(update_fields=['payment_required'])
         self.client.force_login(self.admin)
         return ad, reverse('pilot_admin_ad',args=[ad.pk])
 

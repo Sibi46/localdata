@@ -4,6 +4,7 @@
 {% block content %}
 <div data-shop-dashboard data-product-count="{{ product_count }}" data-product-limit="{{ company.product_limit }}">
 {% include 'includes/owner_simple_actions.html' %}
+{% include 'includes/shop_membership_status.html' %}
 {% include 'includes/whatsapp_channel.html' %}
 <nav class="dashboard-tabs" aria-label="Shop sections">
 <a href="#products" data-dashboard-link><span>Products</span><span>{{ product_count }}</span></a>

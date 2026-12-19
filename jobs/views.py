@@ -49,7 +49,9 @@ def home(request):
         products=products.filter(shop__user__pincode=area)
         businesses=businesses.filter(user__pincode=area)
     today=timezone.localdate()
-    live_ads=list(AdPost.objects.filter(status='approved',user__is_active=True,placement__in=['home','both']).filter(Q(expires_at__isnull=True)|Q(expires_at__gte=today)).filter(Q(starts_at__isnull=True)|Q(starts_at__lte=today))[:60])
+    from .shop_membership import public_records
+    businesses=public_records(businesses)
+    live_ads=list(public_records(AdPost.objects.filter(status='approved',user__is_active=True,placement__in=['home','both']).filter(Q(expires_at__isnull=True)|Q(expires_at__gte=today)).filter(Q(starts_at__isnull=True)|Q(starts_at__lte=today)))[:60])
     random.shuffle(live_ads)
     live_ads=live_ads[:12]
     AdPost.objects.filter(pk__in=[ad.pk for ad in live_ads]).update(views=F('views')+1)
@@ -356,7 +358,8 @@ def business_profile(request, company_id):
     from .models import BusinessGalleryImage, Flick, FlickLike
     from django.core.paginator import Paginator
     from django.db.models import Avg
-    profile = get_object_or_404(CompanyProfile.objects.select_related('user'), company_id=company_id, user__is_active=True)
+    from .shop_membership import public_shops
+    profile = get_object_or_404(public_shops().select_related('user'), company_id=company_id, user__is_active=True)
     owner = profile.user
     today = timezone.localdate()
     offers = LocalOffer.objects.filter(owner=owner, is_active=True).filter(Q(valid_until__isnull=True) | Q(valid_until__gte=today)).order_by('-created_at')
@@ -397,6 +400,8 @@ def employer_dashboard(request, profile_editor=None):
     if not company:
         return redirect('personal_account')
     context = dashboard_profile_context(request.user, company)
+    from .shop_membership import summary
+    context['membership']=summary(company)
     products = company.products.all()
     videos = company.videos.all()
     offers = LocalOffer.objects.filter(owner=request.user).order_by('-created_at')
@@ -910,6 +915,10 @@ def offer_post_success(request):
 
 
 def offer_store(request, pk):
+    from .shop_membership import public_records
+    if not public_records(LocalOffer.objects.all()).filter(pk=pk).exists():
+        from django.http import Http404
+        raise Http404
     from .offer_links import attach_offer_links
     offer = attach_offer_links(get_object_or_404(LocalOffer.objects.filter(
         Q(valid_until__isnull=True) | Q(valid_until__gte=timezone.localdate())

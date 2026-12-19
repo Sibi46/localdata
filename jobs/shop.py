@@ -13,7 +13,8 @@ from .shop_forms import ProductForm, ShopOfferForm, ShopPhotosForm, ShopVideoFor
 
 
 def public_products():
-    return Product.objects.filter(is_active=True, shop__user__is_active=True).exclude(shop__company_name='').select_related('shop', 'shop__user')
+    from .shop_membership import public_records
+    return public_records(Product.objects.filter(is_active=True, shop__user__is_active=True).exclude(shop__company_name='').select_related('shop', 'shop__user'))
 
 
 def food_list(request):
@@ -55,7 +56,8 @@ def product_list(request, food_mode=False):
         ads = AdPost.objects.filter(status='approved', user__is_active=True, placement__in=['products','both']).exclude(creative_image='').filter(Q(starts_at__isnull=True)|Q(starts_at__lte=today)).filter(Q(expires_at__isnull=True)|Q(expires_at__gte=today))
         if pincode:
             ads = ads.filter(Q(pincode='')|Q(pincode=pincode))
-        product_page_ads = list(ads.order_by('?')[:6])
+        from .shop_membership import public_records
+        product_page_ads = list(public_records(ads).order_by('?')[:6])
         AdPost.objects.filter(pk__in=[ad.pk for ad in product_page_ads]).update(views=F('views')+1)
     return render(request, 'shop/products.html', {'products': products, 'query': query, 'category': category, 'sort': sort,
                   'matching_shops': shops[:24] if food_mode else shops[:6] if query else [], 'product_count': products.count(),

@@ -29,9 +29,12 @@ class PromotionToolsTests(TemporaryMediaMixin, TestCase):
         self.assertIn('https://www.localfrom.com'+self.product.get_absolute_url(), text)
         self.client.force_login(self.owner)
         response = self.client.get(reverse('shop_promotion_plans'))
-        self.assertContains(response, '699')
-        self.assertContains(response, '100 total')
-        self.assertContains(self.client.get(reverse('employer_dashboard')), 'Promote your shop')
+        self.assertContains(response, '399')
+        self.assertContains(response, 'Shop + 3 products + 1 offer')
+        self.assertNotContains(response, 'Featured placements rotate')
+        self.assertNotContains(response, '7 days')
+        self.assertContains(self.client.get(reverse('employer_dashboard')), 'Share shop &amp; QR')
+        self.assertNotContains(self.client.get(reverse('employer_dashboard')), 'Promote your shop')
         self.assertContains(self.client.get(reverse('employer_dashboard')), 'Promote your product')
 
     def test_admin_all_products_search_and_permissions(self):

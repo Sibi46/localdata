@@ -44,6 +44,9 @@ def city_query(city, city_field='user__city', pin_field='user__pincode'):
 
 
 def city_order(records, city, city_field='user__city', pin_field='user__pincode'):
+    from .payment_workflow import sponsored
+    from .shop_membership import public_records
+    records = sponsored(public_records(records))
     if not city:
         return records
     return records.annotate(_city_rank=Case(When(city_query(city, city_field, pin_field), then=Value(0)),

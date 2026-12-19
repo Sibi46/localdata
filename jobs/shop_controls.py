@@ -16,8 +16,11 @@ from .pilot_admin import private
 
 
 def ordered_shops(shops, fallback):
-    return shops.annotate(priority_group=Case(When(display_priority__gt=0, then=Value(0)),
-        default=Value(1), output_field=IntegerField())).order_by('priority_group', 'display_priority', *fallback)
+    from .payment_workflow import sponsored
+    from .shop_membership import public_shops
+    shops=public_shops(shops)
+    return sponsored(shops.annotate(priority_group=Case(When(display_priority__gt=0, then=Value(0)),
+        default=Value(1), output_field=IntegerField())).order_by('priority_group', 'display_priority', *fallback))
 
 
 class ShopOrderForm(forms.Form):

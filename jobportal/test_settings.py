@@ -23,3 +23,6 @@ PASSWORD_HASHERS = ['django.contrib.auth.hashers.MD5PasswordHasher']
 TEST_RUNNER = 'jobportal.test_support.IsolatedMediaRunner'
 OTP_CACHE_ALIAS = 'default'
 OTP_DELIVERY_ENABLED = False  # Tests must never send real SMS.
+
+# Existing regression fixtures are independent of billing; membership tests opt in.
+SHOP_MEMBERSHIP_ENFORCED = False

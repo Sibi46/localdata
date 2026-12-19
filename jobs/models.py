@@ -126,6 +126,7 @@ class CompanyProfile(models.Model):
     PRODUCT_ACCESS_STATUS = [('', 'No request'), ('pending', 'Waiting for review'), ('approved', 'Approved'), ('declined', 'Changes requested')]
     user         = models.OneToOneField(User, on_delete=models.CASCADE, related_name='company')
     company_name = models.CharField(max_length=200)
+    membership_required = models.BooleanField(default=True)
     display_priority = models.PositiveIntegerField(default=0, db_index=True)
     description = models.TextField(blank=True, max_length=1000)
     industry     = models.CharField(max_length=100, blank=True)
@@ -971,6 +972,7 @@ class AdSettings(models.Model):
 
 
 class AdPost(models.Model):
+    payment_required = models.BooleanField(default=False)
     STATUS = [('pending', 'Pending'), ('approved', 'Approved'), ('rejected', 'Rejected'), ('removed', 'Removed')]
     AD_TYPES = [('shop', 'Shop promotion'), ('product', 'Product promotion'), ('offer', 'Offer promotion')]
     PLACEMENTS = [('home', 'Home page'), ('products', 'Products page'), ('both', 'Home + Products pages')]
@@ -1233,3 +1235,45 @@ class CityPreference(models.Model):
     city = models.CharField(max_length=100, db_index=True)
     first_selected = models.DateTimeField(auto_now_add=True)
     last_selected = models.DateTimeField(auto_now=True)
+
+
+class PromotionPayment(models.Model):
+    """Provider references and fulfilment; never store keys or payment instruments."""
+    user = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, related_name='promotion_payments')
+    company = models.ForeignKey(CompanyProfile, on_delete=models.SET_NULL, null=True, related_name='paid_promotions')
+    products = models.ManyToManyField(Product, blank=True, related_name='paid_promotions')
+    offer = models.ForeignKey(LocalOffer, on_delete=models.SET_NULL, null=True, blank=True, related_name='paid_promotions')
+    ad = models.ForeignKey(AdPost, on_delete=models.SET_NULL, null=True, blank=True, related_name='paid_promotions')
+    plan = models.CharField(max_length=20)
+    amount = models.PositiveIntegerField()
+    currency = models.CharField(max_length=3, default='INR')
+    receipt = models.CharField(max_length=40, unique=True)
+    order_id = models.CharField(max_length=100, unique=True, null=True, blank=True)
+    payment_id = models.CharField(max_length=100, unique=True, null=True, blank=True)
+    is_test = models.BooleanField(default=True)
+    status = models.CharField(max_length=24, default='creating', db_index=True,
+        choices=[(s,s.replace('_',' ').title()) for s in ['creating','created','failed','paid','active','rejected','refunded']])
+    refund_requested = models.BooleanField(default=False)
+    review_note = models.CharField(max_length=500, blank=True)
+    reviewed_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name='+')
+    created_at = models.DateTimeField(auto_now_add=True)
+    paid_at = models.DateTimeField(null=True, blank=True)
+    starts_at = models.DateTimeField(null=True, blank=True)
+    ends_at = models.DateTimeField(null=True, blank=True, db_index=True)
+
+    @property
+    def rupees(self):
+        return self.amount / 100
+
+    @property
+    def display_status(self):
+        from django.utils import timezone
+        if self.status == 'active' and self.ends_at and self.ends_at <= timezone.now():
+            return 'Expired'
+        return self.get_status_display()
+
+
+class PaymentWebhookEvent(models.Model):
+    event_id = models.CharField(max_length=100, unique=True)
+    event_type = models.CharField(max_length=80)
+    processed_at = models.DateTimeField(auto_now_add=True)

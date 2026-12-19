@@ -1,9 +1,6 @@
 {% load promotion_links %}<header class="owner-heading"><div><p>My shop</p><h1>{{ company.company_name }}</h1></div><a class="owner-help" href="tel:+919361240355">Call for help</a></header>
+<div class="owner-tools"><a class="owner-share-feature" href="{% url 'shop_share' %}"><span class="owner-tool-icon"><i class="fas fa-qrcode" aria-hidden="true"></i></span><span><strong>Share shop &amp; QR</strong><small>Share your link or download QR</small></span><i class="fas fa-arrow-right" aria-hidden="true"></i></a><a class="owner-price-feature" href="{% url 'shop_promotion_plans' %}"><span class="owner-tool-icon"><i class="fas fa-tags" aria-hidden="true"></i></span><span><strong>Promotion plans</strong><small>See prices &amp; choose a plan</small></span><i class="fas fa-chevron-right" aria-hidden="true"></i></a></div>
+
 <nav class="owner-primary-actions" aria-label="Shop actions"><a class="owner-add-product" href="{% url 'product_easy_add' %}"><i class="fas fa-camera" aria-hidden="true"></i><span><strong>Add a product</strong><small>Choose a photo</small></span><span aria-hidden="true">+</span></a><a href="#products" data-dashboard-link><i class="fas fa-shopping-bag" aria-hidden="true"></i><span><strong>My products</strong><small>{{ product_count }}</small></span></a><a href="{{ company.get_absolute_url }}"><i class="fas fa-store" aria-hidden="true"></i><span><strong>View my shop</strong></span></a><a href="#my-profile" data-dashboard-link><i class="fas fa-pen" aria-hidden="true"></i><span><strong>Edit shop</strong><small>Name, photos &amp; address</small></span></a><a href="{% url 'advertiser_register' %}"><i class="fas fa-bullhorn" aria-hidden="true"></i><span><strong>Post an Ad</strong></span></a></nav>
 
 <a class="owner-edit-shop" href="{% url 'product_insights' %}">Product views &rarr;</a>
-
-
-<a class="owner-edit-shop" href="{% url 'shop_share' %}"><i class="fas fa-share-alt" aria-hidden="true"></i> Share shop &amp; QR code</a>
-
-{% promote_shop_link company as shop_promo_url %}<div class="owner-promotion-actions"><a class="owner-edit-shop" href="{{ shop_promo_url }}" target="_blank" rel="noopener noreferrer">Promote your shop &rarr;</a><a href="{% url 'shop_promotion_plans' %}">View promotion prices</a></div>

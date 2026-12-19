@@ -416,3 +416,10 @@ LOCAL_ANALYTICS_ENABLED = True
 ESTATES_PRIVATE_ROOT = env_path('ESTATES_PRIVATE_ROOT', CHAT_PRIVATE_ROOT / 'estates')
 if paths_overlap(ESTATES_PRIVATE_ROOT, MEDIA_ROOT) or paths_overlap(ESTATES_PRIVATE_ROOT, STATIC_ROOT):
     raise ImproperlyConfigured('ESTATES_PRIVATE_ROOT must be outside public media and static roots.')
+
+RAZORPAY_KEY_ID = os.environ.get("RAZORPAY_KEY_ID", "")
+RAZORPAY_KEY_SECRET = os.environ.get("RAZORPAY_KEY_SECRET", "")
+
+RAZORPAY_WEBHOOK_SECRET = os.environ.get("RAZORPAY_WEBHOOK_SECRET", "")
+
+SHOP_MEMBERSHIP_ENFORCED = env_bool("SHOP_MEMBERSHIP_ENFORCED", True)

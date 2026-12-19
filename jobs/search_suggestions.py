@@ -19,7 +19,8 @@ def suggestions(request):
     if len(query) < 2:
         return JsonResponse({'items': []})
     products = public_products().filter(name__icontains=query)
-    shops = CompanyProfile.objects.filter(user__is_active=True, company_name__icontains=query).exclude(company_name='')
+    from .shop_membership import public_shops
+    shops = public_shops(CompanyProfile.objects.filter(user__is_active=True, company_name__icontains=query).exclude(company_name=''))
     area = selected_area(request)
     if area:
         products = products.filter(shop__user__pincode=area)

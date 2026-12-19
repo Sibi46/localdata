@@ -4,6 +4,7 @@ from django.shortcuts import redirect
 
 # Authentication, onboarding, legal information, and assets remain reachable.
 PUBLIC_PREFIXES = (
+    '/api/razorpay/webhook/', '/api/create-order', '/api/verify-payment',
     '/city/select/','/home/feed/',
     '/about/','/terms/','/privacy/','/register/','/login/','/logout/',
     '/forgot-password/','/reset-password/','/super-admin/login/','/admin-workspace/login/',

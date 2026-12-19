@@ -28,7 +28,8 @@ def gallery(request):
     # Resolve legacy offers as well, so pincode/follow filters use the actual shop.
     directory = business_directory()
     matches = []
-    for offer in offers.order_by('-is_flash', '-created_at'):
+    from .cities import selected_city, city_order
+    for offer in city_order(offers.order_by('-is_flash', '-created_at'), selected_city(request), 'owner__city', 'owner__pincode'):
         attach_offer_links(offer, directory)
         offer.category_label = dict(LocalOffer.CATEGORY_CHOICES).get(offer.category, offer.category)
         shop = offer.store_profile
@@ -46,7 +47,7 @@ def gallery(request):
         'valid_until': offer.valid_until.strftime('%d %b %Y') if offer.valid_until else '',
         'valid_days': offer.valid_days, 'image': offer.image.url if offer.image else '',
     } for offer in page}
-    results = {'flash_offers': [o for o in page if o.is_flash], 'normal_offers': [o for o in page if not o.is_flash]}
+    results = {'promoted_offers':[o for o in page if o.is_sponsored], 'flash_offers': [o for o in page if o.is_flash and not o.is_sponsored], 'normal_offers': [o for o in page if not o.is_flash and not o.is_sponsored]}
     context = {**results, 'offers': page, 'offer_count': len(matches), 'query': query, 'pincode': pincode,
                'active_cat': category, 'following_only': following, 'offer_categories': LocalOffer.CATEGORY_CHOICES}
     if request.GET.get('format') == 'json':

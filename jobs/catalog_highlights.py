@@ -33,6 +33,9 @@ def is_jewellery(product):
 
 def home_selection(products):
     """Prefer four jewellery and two womenswear, retaining other available items."""
+    from .payment_workflow import sponsored
+    promoted = list(sponsored(products).filter(is_sponsored=True).order_by('?')[:8])
+    products = products.exclude(pk__in=[p.pk for p in promoted])
     jewellery = jewellery_query()
     women = category_query(WOMEN_TERMS)
     for term in WOMEN_TERMS:
@@ -42,4 +45,4 @@ def home_selection(products):
     chosen += list(products.exclude(jewellery | women).order_by('?')[:max(0, 8-len(chosen))])
     if len(chosen) < 8:
         chosen += list(products.exclude(pk__in=[item.pk for item in chosen]).order_by('?')[:8-len(chosen)])
-    return chosen
+    return (promoted + chosen)[:8]

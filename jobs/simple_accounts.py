@@ -227,6 +227,10 @@ def business_create(request):
                     notif_type='success', link='/employer/dashboard/',
                 )
                 request.session['active_pincode']=user.pincode
+        from django.conf import settings
+        if settings.SHOP_MEMBERSHIP_ENFORCED:
+            messages.success(request, 'Your shop draft is saved. Pay INR 349 for 3 months to publish it. Includes 20 products and free offer posts.')
+            return redirect('/payments/?plan=membership')
         messages.success(request, 'Your shop dashboard is ready. Add your first product, offer, photo, or video.')
         return redirect('employer_dashboard')
     return render(request, 'accounts/business_create.html', {'form': form})

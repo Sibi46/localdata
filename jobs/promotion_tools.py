@@ -16,14 +16,14 @@ from .pilot_admin import private
 from .shop_forms import check_image
 
 RATES = [
-    ('Shop registration + 20 products + QR', 'Free', 'Basic plan'),
-    ('Featured shop in selected area rotation', '199', '30 days'),
-    ('Featured products: up to 3 products', '149', '7 days'),
-    ('Products page banner', '299', '7 days'),
-    ('Home page banner', '499', '7 days'),
-    ('Home + Products page banner', '699', '7 days'),
-    ('Increase product limit to 50 total', '99', '30 days'),
-    ('Increase product limit to 100 total', '199', '30 days'),
+    ('User account', 'Free', 'Always'),
+    ('Shop registration / renewal (20 products + free offer posts)', '349', '3 months'),
+    ('Shop promotion', '299', '30 days'),
+    ('One product promotion', '99', '30 days'),
+    ('Home page banner', '499', '30 days'),
+    ('Products page banner', '399', '30 days'),
+    ('One offer promotion', '79', '30 days'),
+    ('Combo: shop + 3 products + 1 offer', '499', '30 days'),
 ]
 
 
@@ -46,9 +46,10 @@ def promotion_whatsapp(company, product=None):
 @login_required
 @require_GET
 def plans(request):
+    from .payments import PLANS
     company = get_object_or_404(CompanyProfile, user=request.user, user__is_active=True)
     return render(request, 'shop/promotion_plans.html', {'company': company,
-        'rates': RATES, 'whatsapp_url': promotion_whatsapp(company)})
+        'rates': RATES, 'paid_plans': PLANS.items(), 'whatsapp_url': promotion_whatsapp(company)})
 
 
 @private
