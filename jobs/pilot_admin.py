@@ -96,7 +96,8 @@ def overview(request, tab):
         if query:
             records = records.filter(Q(company_name__icontains=query) | Q(company_id__icontains=query) | Q(user__phone__icontains=query) | Q(user__business_phone__icontains=query) | Q(user__city__icontains=query) | Q(user__pincode__icontains=query))
     else:
-        records = User.objects.select_related('company', 'browsing_city').order_by('-date_joined', '-pk')
+        from .admin_audience import member_activity
+        records = member_activity(User.objects.select_related('company', 'browsing_city')).order_by('-date_joined', '-pk')
         if query:
             records = records.filter(Q(first_name__icontains=query) | Q(last_name__icontains=query) | Q(username__icontains=query) | Q(phone__icontains=query) | Q(email__icontains=query) | Q(city__icontains=query) | Q(pincode__icontains=query))
     from .cities import city_query, admin_city_options
@@ -107,10 +108,17 @@ def overview(request, tab):
             records = records.filter(city_query(selected))
         else:
             records = records.filter(browsing_city__city__iexact=selected)
+    activity=request.GET.get('activity','')
+    account_status=request.GET.get('account_status','')
+    if tab=='users':
+        if activity=='online':records=records.filter(online_now=True,is_active=True)
+        elif activity=='7days':records=records.filter(last_site_seen__gte=timezone.now()-timedelta(days=7))
+        elif activity=='never':records=records.filter(last_site_seen__isnull=True)
+        if account_status in ('enabled','disabled'):records=records.filter(is_active=account_status=='enabled')
     city_filters = admin_city_options()
     page = Paginator(records, 20).get_page(request.GET.get('page'))
     return render(request, 'pilot_admin/overview.html', {
-        'tab': tab, 'q': query, 'page': page, 'selected_city_filter':selected, 'admin_city_options':city_filters,
+        'activity_filter':activity,'account_status_filter':account_status,'tab': tab, 'q': query, 'page': page, 'selected_city_filter':selected, 'admin_city_options':city_filters,
         'user_count': User.objects.count(), 'shop_count': CompanyProfile.objects.count(),
         'product_count': Product.objects.count(),
     })

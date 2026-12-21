@@ -155,8 +155,13 @@ def _write_batch(request,identity,path,events,seconds):
 
 
 
+def _active_visits():
+    return AnalyticsVisit.objects.filter(last_seen__gte=timezone.now()-timedelta(seconds=60),ended_at__isnull=True).filter(
+        Q(user__isnull=True)|Q(user__is_active=True,user__admin_role='',user__is_staff=False,user__is_superuser=False))
+
+
 def live_data():
-    active=AnalyticsVisit.objects.filter(last_seen__gte=timezone.now()-timedelta(seconds=60),ended_at__isnull=True)
+    active=_active_visits()
     return {'active':active.values('visitor_id').distinct().count(),'members':active.exclude(user=None).values('user_id').distinct().count(),'guests':active.filter(user=None).values('visitor_id').distinct().count()}
 
 
@@ -164,8 +169,8 @@ def live_data():
 @require_GET
 def live(request):
     data=live_data()
-    active=AnalyticsVisit.objects.filter(last_seen__gte=timezone.now()-timedelta(seconds=60),ended_at__isnull=True).select_related('user').order_by('-last_seen')[:20]
-    data['visitors']=[{'name':(visit.user.get_full_name() or visit.user.username) if visit.user else 'Guest browser','path':page_name(visit.current_path),'device':visit.device.title(),'last':timezone.localtime(visit.last_seen).strftime('%H:%M:%S')} for visit in active]
+    active=_active_visits().select_related('user').order_by('-last_seen')[:20]
+    data['visitors']=[{'name':(visit.user.get_full_name() or visit.user.username) if visit.user else 'Guest browser','phone':visit.user.phone if visit.user else '', 'url':('/super-admin/users/'+str(visit.user_id)+'/') if visit.user else '', 'path':page_name(visit.current_path),'device':visit.device.title(),'last':timezone.localtime(visit.last_seen).strftime('%H:%M:%S')} for visit in active]
     return JsonResponse(data)
 
 
@@ -190,6 +195,7 @@ def activity(request):
 @private
 @require_GET
 def dashboard(request):
+    from .admin_audience import audience
     period=request.GET.get('period','today')
     if period not in ('today','7','30'):period='today'
     days=1 if period=='today' else int(period)
@@ -218,11 +224,12 @@ def dashboard(request):
     members=events.exclude(visit__user=None).values('visit__user_id','visit__user__first_name','visit__user__last_name','visit__user__username').annotate(views=Count('id',filter=Q(event_type='pageview')),clicks=Count('id',filter=Q(event_type='click')),last=Max('created_at')).order_by('-clicks','-views')[:15]
     for member in members:member['name']=' '.join(filter(None,[member['visit__user__first_name'],member['visit__user__last_name']])) or member['visit__user__username']
     return render(request,'pilot_admin/analytics.html',{
+        'audience':audience(start),
         'tab':'analytics','period':period,'summary':summary,'live':live_data(),'chart':chart,'pages':pages,'controls':controls,'members':members,
         'devices':visits.values('device').annotate(total=Count('id')).order_by('-total'),
         'sources':visits.values('source').annotate(total=Count('id')).order_by('-total')[:10],
         'recent':events.select_related('visit__user').order_by('-created_at')[:40],
-        'active_visits':AnalyticsVisit.objects.filter(last_seen__gte=timezone.now()-timedelta(seconds=60),ended_at__isnull=True).select_related('user').order_by('-last_seen')[:20],
+        'active_visits':_active_visits().select_related('user').order_by('-last_seen')[:20],
         'registered_members':User.objects.filter(is_active=True,admin_role='').count(),
         'registered_shops':CompanyProfile.objects.filter(user__is_active=True).count(),
         'tracking_since':AnalyticsEvent.objects.order_by('created_at').values_list('created_at',flat=True).first(),

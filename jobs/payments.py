@@ -108,7 +108,7 @@ def verify_payment(request):
         captured=saved.status in ('paid','active','rejected')
         message=('Shop plan confirmed. Valid for 3 months.' if saved.plan=='membership' else 'Payment confirmed. Promotion requires admin review.') if captured else 'Payment verification received; capture pending.'
         if captured:
-            messages.success(request,message)
+            messages.success(request,message,extra_tags='payment-confirmed'+(' membership-payment' if saved.plan=='membership' else ''))
         return JsonResponse({'success':True,'paid':captured,'status':'captured' if captured else 'pending','message':message})
     except (ValueError,TypeError,PromotionPayment.DoesNotExist,razorpay.errors.SignatureVerificationError):
         return JsonResponse({'error':'Invalid payment verification.'},status=400)

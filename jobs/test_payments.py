@@ -48,6 +48,8 @@ class PaymentTests(TestCase):
   data={'razorpay_order_id':r.order_id,'razorpay_payment_id':'pay_'+str(r.pk),'razorpay_signature':'fake'}
   for _ in range(2):self.assertEqual(self.post('/api/verify-payment',data).status_code,200)
   r.refresh_from_db();self.assertEqual(r.status,'paid');self.assertIsNone(r.starts_at)
+  self.assertContains(self.client.get('/payments/'),'data-payment-confirmed')
+  self.assertNotContains(self.client.get('/payments/'),'data-payment-confirmed')
   self.client.force_login(self.other);self.assertEqual(self.post('/api/verify-payment',data).status_code,400)
  def test_bad_signature_and_amount(self):
   r=self.record();self.api.order.fetch.return_value={'id':r.order_id,'notes':{'user_id':str(self.owner.pk)}}

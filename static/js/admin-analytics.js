@@ -13,7 +13,7 @@
         visitors.replaceChildren();
         data.visitors.forEach(visit=>{
           const row=document.createElement('tr');
-          ['name','path','device','last'].forEach(key=>{const cell=document.createElement('td');cell.textContent=visit[key];row.append(cell);});
+          ['name','path','device','last'].forEach(key=>{const cell=document.createElement('td');if(key==='name'&&visit.url){const link=document.createElement('a');link.href=visit.url;link.textContent=visit.name;cell.append(link);if(visit.phone){const phone=document.createElement('small');phone.textContent=visit.phone;cell.append(document.createElement('br'),phone);}}else{cell.textContent=visit[key];}row.append(cell);});
           visitors.append(row);
         });
         if(!data.visitors.length){const row=document.createElement('tr'),cell=document.createElement('td');cell.colSpan=4;cell.textContent='No visitors active right now.';row.append(cell);visitors.append(row);}
