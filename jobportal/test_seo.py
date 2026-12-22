@@ -73,7 +73,7 @@ class SEOTests(TestCase):
 
     def test_home_local_metadata_and_actual_brand_image(self):
         response=self.client.get('/')
-        self.assertContains(response,'Local From | Shops, Products &amp; Offers in Vandavasi')
+        self.assertContains(response,'Local From | Local Shops, Products &amp; Offers Near You')
         self.assertContains(response,'name="robots" content="index,follow"')
         self.assertContains(response,'https://ourpincode.com/static/images/logo.png')
         self.assertNotContains(response,'/static/images/local-form.svg')
@@ -104,8 +104,8 @@ class SEOTests(TestCase):
         self.assertNotIn('evoxu',html.casefold())
         self.assertNotIn('connecting people',html.casefold())
         self.assertNotIn('News Desk',html)
-        self.assertContains(response,'Local News')
-        self.assertContains(response,'LOCALFROM is your local platform in Vandavasi, Tamil Nadu.')
+        self.assertContains(response,'Products &amp; offers')
+        self.assertContains(response,'LOCALFROM connects local shops and communities.')
         self.assertEqual(len(re.findall('name="description"',html)),1)
         self.assertEqual(len(re.findall('rel="canonical"',html)),1)
         self.assertContains(response,'href="https://ourpincode.com/about/"')
@@ -143,3 +143,25 @@ class SEOTests(TestCase):
         response=self.client.get('/missing-seo-page/')
         self.assertEqual(response.status_code,404)
         self.assertIn('noindex',response['X-Robots-Tag'])
+
+    def test_public_copy_covers_supported_cities_without_pilot_claim(self):
+        from jobs.cities import CITIES
+        for path in ['/', '/about/', '/privacy/', '/terms/']:
+            response=self.client.get(path)
+            self.assertEqual(response.status_code,200)
+            self.assertNotContains(response,'Starting in Vandavasi')
+            self.assertNotContains(response,'VANDAVASI PILOT')
+            self.assertNotContains(response,'starting with a pilot in Vandavasi')
+            if path in ('/','/about/'):
+                for city in CITIES:self.assertContains(response,city)
+        response=self.client.get('/')
+        self.assertLessEqual(len(response.context['seo']['description']),160)
+        self.assertNotIn('Vandavasi',response.context['seo']['title'])
+
+    def test_home_seo_does_not_change_with_personal_city_selection(self):
+        before=self.client.get('/').context['seo']
+        session=self.client.session;session['browsing_city']='Cheyyar';session.save()
+        after=self.client.get('/').context['seo']
+        self.assertEqual(before['title'],after['title'])
+        self.assertEqual(before['canonical'],after['canonical'])
+        self.assertEqual(before['description'],after['description'])

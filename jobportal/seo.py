@@ -48,16 +48,17 @@ def metadata(request):
     name = match.view_name if match else ''
     data = {
         'title': 'Local From',
-        'description': 'Discover local shops, products, offers and news in Vandavasi on Local From.',
+        'description': 'Discover nearby shops, products and offers on Local From. Choose your city and connect with local businesses.',
         'canonical': origin() + request.path, 'indexable': False, 'type': 'website',
         'image': origin() + '/static/images/logo.png',
     }
     if name == 'home':
-        data.update(title='Local From | Shops, Products & Offers in Vandavasi',
-                    description='Discover shops, products, discounts and local news in Vandavasi, Tamil Nadu. Join Local From, a pilot platform connecting our neighbourhood.', indexable=True)
+        from jobs.cities import CITIES
+        data.update(title='Local From | Local Shops, Products & Offers Near You',
+                    description='Discover nearby shops, products and offers on Local From. Choose '+', '.join(CITIES)+' or your city.', indexable=True)
     elif name == 'about':
-        data.update(title='About LOCALFROM | Local Shops & Community in Vandavasi',
-                    description='LOCALFROM is your local platform in Vandavasi, Tamil Nadu. Discover nearby shops, products, offers and local news in one place.', indexable=True)
+        data.update(title='About LOCALFROM | Local Shops & Communities',
+                    description='LOCALFROM connects local shops and communities. Choose your city to discover nearby products, offers and businesses, and connect with shop owners.', indexable=True)
     elif name == 'business_list':
         data.update(title='Local Businesses & Shops Near You | Local From',
                     description='Discover businesses and shops in your pincode. Explore local business profiles, offers and opportunities on Local From.', indexable=public_businesses().exists())

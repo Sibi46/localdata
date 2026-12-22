@@ -21,7 +21,7 @@ class PilotAdminTests(TestCase):
     def test_home_pilot_content_and_footer(self):
         self.client.force_login(self.customer)
         response = self.client.get('/')
-        self.assertContains(response, 'PILOT VERSION')
+        self.assertContains(response, 'CONNECTED COMMUNITIES')
         self.assertContains(response, 'Vandavasi')
         self.assertContains(response, reverse('pilot_admin_login'))
         self.assertNotContains(response, 'What brings you here?')

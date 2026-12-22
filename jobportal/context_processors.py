@@ -4,6 +4,7 @@ from django.conf import settings
 def site_branding(request):
     """Canonical links must not depend on an incoming Host header."""
     from urllib.parse import urlsplit
+    from jobs.cities import CITIES
     profiles = []
     for platform, label, icon in [
         ('facebook', 'Facebook', 'fa-facebook-f'),
@@ -19,6 +20,7 @@ def site_branding(request):
         except ValueError:
             pass
     return {
+        'service_cities': CITIES,
         'SITE_NAME': settings.SITE_NAME,
         'SITE_URL': settings.SITE_URL,
         'SITE_TAGLINE': settings.SITE_TAGLINE,
