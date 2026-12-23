@@ -43,8 +43,11 @@ def checkout(request):
             form.initial['ad']=ad.pk
             form.initial['plan']='product_ad' if ad.placement=='products' else 'home_ad'
     membership=summary(form.company) if form.company else None
+    history=list(request.user.promotion_payments.order_by('-pk')[:30])
+    for payment in history:
+        payment.plan_label=PLANS.get(payment.plan,(payment.plan,0))[0]
     return render(request,'payments/checkout.html',{'form':form,
-        'membership':membership, 'history':request.user.promotion_payments.order_by('-pk')[:30],
+        'membership':membership, 'history':history,
         'test_mode':settings.RAZORPAY_KEY_ID.startswith('rzp_test_')})
 
 
