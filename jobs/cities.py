@@ -53,9 +53,27 @@ def city_order(records, city, city_field='user__city', pin_field='user__pincode'
         When(city_query('Vandavasi', city_field, pin_field), then=Value(1)), default=Value(2), output_field=IntegerField())).order_by('_city_rank', *(records.query.order_by or ('pk',)))
 
 
+def browsing_city_options():
+    """Offer shop locations, never cities entered only as browsing preferences."""
+    from .shop_membership import public_shops
+    options = {city.casefold(): city for city in CITIES}
+    addresses = public_shops().filter(user__is_active=True).exclude(user__city='').values_list('user__city', flat=True).distinct()
+    for address in addresses:
+        try:
+            city = clean_city(address)
+        except forms.ValidationError:
+            continue
+        options.setdefault(city.casefold(), city)
+    return list(CITIES) + sorted((city for city in options.values() if city not in CITIES), key=str.casefold)
+
+
 class CityForm(forms.Form):
     city = forms.ChoiceField(choices=[(c,c) for c in CITIES]+[('other','Other city')])
     other_city = forms.CharField(max_length=100, required=False)
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['city'].choices = [(city, city) for city in browsing_city_options()] + [('other', 'Other city')]
 
     def clean(self):
         data = super().clean()
@@ -101,7 +119,7 @@ def choose(request):
 
 def city_context(request):
     city = selected_city(request)
-    return {'browsing_city':city, 'city_options':CITIES,
+    return {'browsing_city':city, 'city_options':browsing_city_options(),
         'city_selection_needed':not city and not (request.user.is_authenticated and request.user.admin_role),
         'show_city_picker':not request.path.startswith(('/super-admin/','/admin/','/admin-workspace/','/assigned-admin/','/team/','/privacy/','/terms/','/about/','/login/','/register/','/forgot-password/','/reset-password/')) and not (request.user.is_authenticated and request.user.admin_role)}
 

@@ -41,4 +41,14 @@ class LoginRequiredMiddleware:
             if path.startswith('/super-admin/'):
                 return redirect('pilot_admin_login')
             return redirect('/register/?'+urlencode({'next':request.get_full_path()}))
+        if request.user.is_authenticated and not getattr(request.user,'admin_role','') and request.path.startswith(('/shop/','/employer/')):
+            from jobs.models import CompanyProfile
+            from jobs.shop_membership import setup_pending
+            company=CompanyProfile.objects.filter(user=request.user).first()
+            if setup_pending(company):
+                from django.http import JsonResponse
+                if request.content_type=='application/json' or 'application/json' in request.headers.get('Accept',''):
+                    return JsonResponse({'error':'Complete your shop registration payment first.',
+                        'redirect':'/payments/?plan=membership'},status=403)
+                return redirect('/payments/?plan=membership')
         return self.get_response(request)

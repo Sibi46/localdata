@@ -29,7 +29,7 @@ class ShopMembershipTests(TestCase):
   self.assertFalse(public_records(LocalOffer.objects.all()).exists())
   self.assertEqual(self.client.get(self.shop.get_absolute_url()).status_code,404)
   self.assertEqual(self.client.get(self.product.get_absolute_url()).status_code,404)
-  self.assertEqual(self.client.get('/employer/dashboard/').status_code,200)
+  self.assertRedirects(self.client.get('/employer/dashboard/'),'/payments/?plan=membership')
   self.assertEqual(self.shop.product_limit,20)
  def test_confirmed_payment_activates_calendar_months_once(self):
   now=datetime(2026,1,31,12,tzinfo=ZoneInfo('Asia/Kolkata'))
@@ -78,3 +78,45 @@ class ShopMembershipTests(TestCase):
   form=TargetsForm({'plan':'shop'},user=self.owner,plans=PLANS)
   self.assertTrue(form.is_valid(),form.errors)
   self.assertFalse(is_visible(self.shop))
+
+ def test_back_without_payment_cannot_open_manage_or_publish(self):
+  self.owner.user_type='individual';self.owner.save(update_fields=['user_type'])
+  response=self.client.get('/account/')
+  self.assertContains(response,'Shop registration payment pending')
+  self.assertNotContains(response,'Manage my shop')
+  self.assertNotContains(response,'Your shop is part of the neighbourhood')
+  self.assertRedirects(self.client.get('/business/create/'),'/payments/?plan=membership')
+  self.assertRedirects(self.client.get('/shop/share/'),'/payments/?plan=membership')
+  response=self.client.post('/shop/products/easy/publish/','{}',content_type='application/json')
+  self.assertEqual(response.status_code,403)
+  self.assertEqual(response.json()['redirect'],'/payments/?plan=membership')
+  self.owner.refresh_from_db();self.assertEqual(self.owner.user_type,'individual')
+ def test_new_registration_stays_draft_and_does_not_promote_user_role(self):
+  person=User.objects.create_user('draft-person',user_type='individual')
+  self.client.force_login(person)
+  data={'name':'Unpaid new shop','pincode':'604408','city':'Vandavasi'}
+  self.assertRedirects(self.client.post('/business/create/',data),'/payments/?plan=membership')
+  person.refresh_from_db();self.assertEqual(person.user_type,'individual')
+  draft=CompanyProfile.objects.get(user=person)
+  self.assertTrue(draft.membership_required)
+  self.assertFalse(is_visible(draft))
+  self.client.post('/business/create/',data)
+  self.assertEqual(CompanyProfile.objects.filter(user=person).count(),1)
+ def test_expired_or_refunded_shop_keeps_owner_management(self):
+  record=self.capture(self.record())
+  record.ends_at=timezone.now()-timedelta(days=1);record.save()
+  self.assertEqual(self.client.get('/employer/dashboard/').status_code,200)
+  self.assertFalse(is_visible(self.shop))
+ def test_existing_free_shop_manage_not_blocked(self):
+  self.shop.membership_required=False;self.shop.save()
+  self.assertEqual(self.client.get('/employer/dashboard/').status_code,200)
+ def test_unpaid_shop_not_listed_for_other_users(self):
+  viewer=User.objects.create_user('shop-viewer')
+  self.client.force_login(viewer)
+  for path in ['/','/businesses/','/businesses/?sort=popular','/products/','/food/']:
+   self.assertNotContains(self.client.get(path),self.shop.company_name)
+  data=self.client.get('/home/feed/').json()
+  self.assertNotIn(self.shop.pk,data['shop_ids'])
+  self.assertNotIn(self.product.pk,data['product_ids'])
+  self.assertEqual(self.client.get(self.shop.get_absolute_url()).status_code,404)
+  self.assertEqual(self.client.get(self.product.get_absolute_url()).status_code,404)

@@ -37,6 +37,30 @@ class CityDiscoveryTests(TestCase):
         self.assertEqual(CityPreference.objects.get().city,'Chennai')
         self.assertEqual(Client(enforce_csrf_checks=True).post(reverse('city_select'),{'city':'Cheyyar'}).status_code,403)
 
+    def test_only_shop_cities_become_public_picker_choices(self):
+        self.select('other', other_city='Chennai')
+        self.assertNotIn('Chennai', self.client.get('/').context['city_options'])
+        owner=User.objects.create_user('custom-city-shop',city='  chennai  ')
+        shop=CompanyProfile.objects.create(user=owner,company_name='Chennai shop',membership_required=False)
+        duplicate=User.objects.create_user('duplicate-city-shop',city='CHENNAI')
+        CompanyProfile.objects.create(user=duplicate,company_name='Another shop',membership_required=False)
+        options=self.client.get('/').context['city_options']
+        self.assertEqual(options.count('Chennai'),1)
+        self.select('Chennai')
+        self.assertEqual(self.client.session['browsing_city'],'Chennai')
+        owner.is_active=False;owner.save(update_fields=['is_active'])
+        duplicate.is_active=False;duplicate.save(update_fields=['is_active'])
+        self.assertNotIn('Chennai', self.client.get('/').context['city_options'])
+
+    def test_unpaid_shop_city_does_not_appear_in_picker(self):
+        from django.test import override_settings
+        owner=User.objects.create_user('unpaid-city-shop',city='Arani')
+        shop=CompanyProfile.objects.create(user=owner,company_name='Draft city shop',membership_required=True)
+        with override_settings(SHOP_MEMBERSHIP_ENFORCED=True):
+            self.assertNotIn('Arani',self.client.get('/').context['city_options'])
+            shop.membership_required=False;shop.save(update_fields=['membership_required'])
+            self.assertIn('Arani',self.client.get('/').context['city_options'])
+
     def test_local_then_vandavasi_then_others(self):
         self.select()
         response=self.client.get('/')

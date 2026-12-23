@@ -187,8 +187,10 @@ class BusinessForm(forms.Form):
 @login_required
 @require_http_methods(['GET', 'POST'])
 def business_create(request):
-    if CompanyProfile.objects.filter(user=request.user).exists():
-        return redirect('employer_dashboard')
+    existing=CompanyProfile.objects.filter(user=request.user).first()
+    if existing:
+        from .shop_membership import setup_pending
+        return redirect('/payments/?plan=membership' if setup_pending(existing) else 'employer_dashboard')
     form = BusinessForm(request.POST if request.method == 'POST' else None, request.FILES if request.method == 'POST' else None, user=request.user,initial={'owner_name':request.user.get_full_name() or request.user.username,'phone':request.user.phone,'pincode': request.user.pincode, 'city': request.user.city})
     if request.method == 'POST' and form.is_valid():
         with transaction.atomic():
@@ -218,16 +220,16 @@ def business_create(request):
                     'owner_name': user.get_full_name()[:100],
                     'logo': company.logo.name, 'banner_image': company.banner_image.name,
                 })
-                user.user_type = 'shop'
+                if not settings.SHOP_MEMBERSHIP_ENFORCED:
+                    user.user_type = 'shop'
                 user.pincode, user.city, user.address = data['pincode'], data['city'], data['address']
                 user.save(update_fields=['user_type', 'pincode', 'city', 'address'])
                 UserNotification.objects.create(
                     user=user, title='Thank you for joining LocalFrom!',
-                    message='Your shop is ready. Add your products and share your shop link to reach nearby customers.',
+                    message=('Your shop draft is saved. Complete the registration payment to activate it.' if settings.SHOP_MEMBERSHIP_ENFORCED else 'Your shop is ready. Add your products and share your shop link to reach nearby customers.'),
                     notif_type='success', link='/employer/dashboard/',
                 )
                 request.session['active_pincode']=user.pincode
-        from django.conf import settings
         if settings.SHOP_MEMBERSHIP_ENFORCED:
             messages.success(request, 'Your shop draft is saved. Pay INR 349 for 3 months to publish it. Includes 20 products and free offer posts.')
             return redirect('/payments/?plan=membership')
@@ -249,8 +251,10 @@ def personal_account(request):
         request.session['active_pincode']=request.user.pincode
         messages.success(request,'Your local area is updated.')
         return redirect('personal_account')
+    from .shop_membership import setup_pending
+    registration_pending=setup_pending(company)
     ads=AdPost.objects.filter(user=request.user).order_by('-created_at') if company else AdPost.objects.none()
-    return render(request,'accounts/account.html',{'has_business':bool(company),'company':company,'my_ads':ads[:5],'my_ad_count':ads.count(),'location_form':form})
+    return render(request,'accounts/account.html',{'registration_pending':registration_pending,'has_business':bool(company),'company':company,'my_ads':ads[:5],'my_ad_count':ads.count(),'location_form':form})
 
 
 class AccountLocationForm(forms.Form):

@@ -1,7 +1,7 @@
 {% extends 'shop/base.html' %}{% load static promotion_links %}{% block extra_css %}<link rel="stylesheet" href="{% static 'css/product-access.css' %}?v=1">
 {% endblock %}{% block title %}Shop dashboard | {{ company.company_name }}
 {% endblock %}
-{% block content %}
+{% block content %}<script src="{% static 'js/shop-registration-status.js' %}" defer></script>
 <div data-shop-dashboard data-product-count="{{ product_count }}" data-product-limit="{{ company.product_limit }}">
 {% include 'includes/owner_simple_actions.html' %}
 {% include 'includes/shop_membership_status.html' %}

@@ -3,7 +3,7 @@ import calendar
 from django.conf import settings
 from django.db.models import Exists, OuterRef, Q
 from django.utils import timezone
-from .models import CompanyProfile, PromotionPayment
+from .models import CompanyProfile, PromotionPayment, User
 
 
 def active_memberships():
@@ -41,6 +41,20 @@ def is_visible(company):
     return bool(company and public_shops().filter(pk=company.pk).exists())
 
 
+def setup_pending(company):
+    """A persisted draft is not a completed shop registration.
+
+    Existing free shops and previously paid (including expired) shops retain
+    owner management. Test captures only unlock the test-mode owner flow.
+    """
+    if not company or not settings.SHOP_MEMBERSHIP_ENFORCED or not company.membership_required:
+        return False
+    paid=company.paid_promotions.filter(plan='membership',paid_at__isnull=False)
+    if not settings.RAZORPAY_KEY_ID.startswith('rzp_test_'):
+        paid=paid.filter(is_test=False)
+    return not paid.exists()
+
+
 def add_months(moment, months=3):
     # Calendar months: Jan 31 -> Apr 30, not a fixed 90-day approximation.
     local=timezone.localtime(moment)
@@ -60,11 +74,13 @@ def activate(record):
     record.ends_at=add_months(record.starts_at)
     record.status='active'
     record.save(update_fields=['status','starts_at','ends_at'])
+    if not record.is_test:
+        User.objects.filter(pk=company.user_id,admin_role='',is_staff=False,is_superuser=False).update(user_type='shop')
 
 
 def summary(company):
     latest=company.paid_promotions.filter(plan='membership',status='active',is_test=False).order_by('-ends_at').first()
-    return {'visible':is_visible(company),'required':company.membership_required,
+    return {'pending':setup_pending(company),'visible':is_visible(company),'required':company.membership_required,
             'expires':latest.ends_at if latest else None}
 
 
