@@ -1,0 +1,12 @@
+<section class="admin-panel admin-qr-section" aria-labelledby="shop-card-heading">
+  <div><h2 id="shop-card-heading">Shop QR card</h2><p>Download and print this card for the shop.</p></div>
+  <div class="admin-qr-layout">
+    <img class="admin-qr-preview" src="{{ shop_card_url }}" alt="{{ company.company_name }} printable QR card" width="360" height="490">
+    <div><div class="admin-qr-actions">
+      <button class="button button-green" type="button" data-card-download>Download card (PNG)</button>
+      <button class="button button-white" type="button" data-card-share hidden>Share card</button>
+      <a class="button button-white" href="{{ shop_card_url }}?download=1">Download print file (SVG)</a>
+      {% if shop_owner_whatsapp %}<a class="button button-green" href="{{ shop_owner_whatsapp }}" target="_blank" rel="noopener noreferrer">WhatsApp owner &middot; Ask postal address</a>{% else %}<p>No valid owner WhatsApp / phone number added.</p>{% endif %}
+    </div><p class="admin-qr-help">WhatsApp opens a message addressed to this owner. To send the card there, download the PNG and attach it.</p><details><summary>Message preview</summary><p>{{ shop_address_message }}</p></details><p role="status" data-card-status aria-live="polite"></p></div>
+  </div>
+</section>

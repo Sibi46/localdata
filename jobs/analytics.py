@@ -170,7 +170,7 @@ def live_data():
 def live(request):
     data=live_data()
     active=_active_visits().select_related('user').order_by('-last_seen')[:20]
-    data['visitors']=[{'name':(visit.user.get_full_name() or visit.user.username) if visit.user else 'Guest browser','phone':visit.user.phone if visit.user else '', 'url':('/super-admin/users/'+str(visit.user_id)+'/') if visit.user else '', 'path':page_name(visit.current_path),'device':visit.device.title(),'last':timezone.localtime(visit.last_seen).strftime('%H:%M:%S')} for visit in active]
+    data['visitors']=[{'name':(visit.user.get_full_name() or visit.user.username) if visit.user else 'Guest browser','phone':visit.user.phone if visit.user else '', 'url':('/super-admin/users/'+str(visit.user_id)+'/') if visit.user else '', 'path':page_name(visit.current_path),'device':visit.device.title(),'last':timezone.localtime(visit.last_seen).strftime('%I:%M:%S %p')} for visit in active]
     return JsonResponse(data)
 
 

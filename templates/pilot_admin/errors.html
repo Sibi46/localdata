@@ -5,8 +5,8 @@
 <nav><a href="{% url 'admin_errors' %}">Unresolved</a><a href="?status=all">All errors</a></nav>
 {% for item in page %}<article><h3>{{ item.get_kind_display }} · {{ item.exception_type }}</h3>
 <p><strong>{{ item.count }} occurrence{{ item.count|pluralize }}</strong> · {{ item.method }} · {{ item.route }} · HTTP {{ item.status_code }}</p>
-<p>First: {{ item.first_seen|date:'d M Y, H:i:s T' }}<br>Latest: {{ item.last_seen|date:'d M Y, H:i:s T' }}</p>
-{% if item.resolved_at %}<p>Resolved {{ item.resolved_at|date:'d M Y, H:i:s T' }}</p>{% else %}<form method="post" action="{% url 'admin_error_resolve' item.pk %}">{% csrf_token %}<input type="hidden" name="count" value="{{ item.count }}"><button type="submit" class="button button-white">Mark resolved</button></form>{% endif %}</article>
+<p>First: {{ item.first_seen|date:'d M Y, g:i A:s T' }}<br>Latest: {{ item.last_seen|date:'d M Y, g:i A:s T' }}</p>
+{% if item.resolved_at %}<p>Resolved {{ item.resolved_at|date:'d M Y, g:i A:s T' }}</p>{% else %}<form method="post" action="{% url 'admin_error_resolve' item.pk %}">{% csrf_token %}<input type="hidden" name="count" value="{{ item.count }}"><button type="submit" class="button button-white">Mark resolved</button></form>{% endif %}</article>
 {% empty %}<p>No {% if not show_all %}unresolved {% endif %}errors recorded.</p>{% endfor %}
 {% if page.has_other_pages %}<nav>{% if page.has_previous %}<a href="?status={% if show_all %}all{% endif %}&amp;page={{ page.previous_page_number }}">Previous</a>{% endif %}<span>{{ page.number }} / {{ page.paginator.num_pages }}</span>{% if page.has_next %}<a href="?status={% if show_all %}all{% endif %}&amp;page={{ page.next_page_number }}">Next</a>{% endif %}</nav>{% endif %}
 </section>{% endblock %}

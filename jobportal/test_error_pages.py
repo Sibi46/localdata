@@ -1,7 +1,7 @@
 from unittest.mock import patch
 from django.test import AsyncClient, RequestFactory, SimpleTestCase, override_settings
 from django.urls import Resolver404
-from jobportal.error_views import not_found
+from jobportal.error_views import not_found, forbidden
 
 
 @override_settings(DEBUG=False, ALLOWED_HOSTS=['testserver'], SECURE_SSL_REDIRECT=False)
@@ -24,3 +24,12 @@ class MissingPageTests(SimpleTestCase):
     async def test_missing_page_under_asgi(self):
         response = await AsyncClient().get('/aw.php')
         self.assertEqual(response.status_code, 404)
+
+    def test_forbidden_page_avoids_context_processors_and_sensitive_details(self):
+        from django.core.exceptions import PermissionDenied
+        with patch('jobs.context_processors.site_ads', side_effect=RuntimeError('Unavailable')):
+            response = forbidden(RequestFactory().get('/super-admin/payments/'), PermissionDenied('private-secret'))
+        self.assertEqual(response.status_code, 403)
+        self.assertContains(response, 'Access Denied', status_code=403)
+        self.assertNotContains(response, 'private-secret', status_code=403)
+        self.assertEqual(response['Cache-Control'], 'no-store')

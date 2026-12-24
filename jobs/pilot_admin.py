@@ -144,6 +144,7 @@ def shop_detail(request, pk):
 
 
 def shop_detail_context(company,access_form=None,priority_form=None):
+    from .admin_shop_qr import card_context
     from .product_access import ProductAccessReviewForm
     if access_form is None:
         access_form=ProductAccessReviewForm(initial={'decision':'approve','product_limit':max(company.requested_product_limit or company.product_limit+5,company.product_limit+1)})
@@ -151,6 +152,7 @@ def shop_detail_context(company,access_form=None,priority_form=None):
     if priority_form is None:
         priority_form = ShopOrderForm(initial={'display_priority': company.display_priority})
     return {
+        **card_context(company),
         'priority_form': priority_form, 'call_stats': call_totals(company),
         'company': company, 'owner': company.user,
         'products': company.products.prefetch_related('images').all(),

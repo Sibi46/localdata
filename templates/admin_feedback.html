@@ -58,7 +58,7 @@
             <strong>{{ c.submitted_by.get_full_name|default:c.submitted_by.username }}</strong>
             ({{ c.submitted_by.phone }}) &nbsp;·&nbsp;
             {{ c.get_complaint_type_display }} &nbsp;·&nbsp;
-            {{ c.created_at|date:"d M Y, H:i" }}
+            {{ c.created_at|date:"d M Y, g:i A" }}
           </div>
         </div>
         <span style="padding:4px 12px;border-radius:20px;font-size:11px;font-weight:800;

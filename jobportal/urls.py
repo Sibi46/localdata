@@ -20,6 +20,7 @@ from jobs import ad_removal
 from jobs import search_suggestions
 from jobs import promotion_tools
 from jobs import shop_share
+from jobs import admin_shop_qr
 from jobs import admin_shop_delete
 from jobs import error_monitor
 from jobs import member_updates
@@ -71,6 +72,7 @@ urlpatterns = [
     path('super-admin/products/<int:pk>/photos/', promotion_tools.adjust_photo, name='admin_adjust_product_photo'),
     path('shop/share/', shop_share.share, name='shop_share'),
     path('shop/share/qr/', shop_share.qr, name='shop_share_qr'),
+    path('super-admin/shops/<int:pk>/qr-card/', admin_shop_qr.card, name='admin_shop_qr_card'),
     path('super-admin/products/<int:pk>/delete/', admin_shop_delete.product_delete, name='admin_product_delete'),
     path('super-admin/shops/<int:pk>/delete/', admin_shop_delete.shop_delete, name='admin_shop_delete'),
     path('super-admin/errors/', error_monitor.dashboard, name='admin_errors'),
@@ -288,3 +290,4 @@ urlpatterns = [
 
 
 handler404 = "jobportal.error_views.not_found"
+handler403 = "jobportal.error_views.forbidden"
