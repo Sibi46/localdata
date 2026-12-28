@@ -4,6 +4,6 @@
  let index=0;const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  function show(next){index=(next+slides.length)%slides.length;slides.forEach((slide,n)=>slide.hidden=n!==index);controls.forEach((button,n)=>button.setAttribute('aria-pressed',String(n===index)));}
  controls.forEach((button,n)=>button.addEventListener('click',()=>show(n)));
- const timer=setInterval(()=>{if(reduced.matches||document.hidden||document.querySelector('dialog[open]')||root.matches(':focus-within,:hover'))return;show(index+1);},5000);
+ const timer=setInterval(()=>{if(reduced.matches||document.hidden||document.querySelector('dialog[open]')||root.matches(':focus-within,:hover'))return;show(index+1);},1000);
  window.addEventListener('pagehide',()=>clearInterval(timer),{once:true});
 })();

@@ -27,6 +27,19 @@ class CityDiscoveryTests(TestCase):
         self.assertEqual(CityPreference.objects.count(),1)
         self.assertEqual(CityPreference.objects.get().city,'Cheyyar')
 
+    def test_cheyyar_matches_thiruvettipuram_and_old_selection(self):
+        from .cities import browsing_city_options, city_query
+        owner=self.shops[2].user
+        owner.city='Thiruvettipuram';owner.save(update_fields=['city'])
+        self.select('Cheyyar')
+        response=self.client.get('/')
+        self.assertEqual(response.context['business_logos'][0].pk,self.shops[2].pk)
+        self.assertEqual(response.context['home_products'][0].shop_id,self.shops[2].pk)
+        self.assertTrue(CompanyProfile.objects.filter(city_query('Tiruvettipuram'),pk=self.shops[2].pk).exists())
+        self.assertNotIn('Thiruvettipuram',browsing_city_options())
+        session=self.client.session;session['browsing_city']='Thiruvettipuram';session.save()
+        self.assertEqual(self.client.get('/').context['browsing_city'],'Cheyyar')
+
     def test_other_city_validation_csrf_and_safe_redirect(self):
         self.select('other',other_city='')
         self.assertEqual(CityPreference.objects.count(),0)

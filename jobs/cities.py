@@ -11,7 +11,8 @@ from django.views.decorators.http import require_POST
 from .models import CityPreference, CompanyProfile, Product, User
 
 CITIES = ('Vandavasi', 'Cheyyar', 'Kanchipuram', 'Melmaruvathur', 'Tindivanam')
-ALIASES = {'tindivanam': ('Tindivanam', 'Thindivanam'), 'kanchipuram': ('Kanchipuram', 'Kancheepuram')}
+ALIASES = {'tindivanam': ('Tindivanam', 'Thindivanam'), 'kanchipuram': ('Kanchipuram', 'Kancheepuram'),
+           'cheyyar': ('Cheyyar', 'Thiruvettipuram', 'Tiruvettipuram')}
 
 
 def clean_city(value):
@@ -30,11 +31,18 @@ def selected_city(request):
     city = request.session.get('browsing_city', '')
     if not city and request.user.is_authenticated:
         city = CityPreference.objects.filter(user=request.user).values_list('city', flat=True).first() or ''
+    if city:
+        try:
+            city = clean_city(city)
+        except forms.ValidationError:
+            city = ''
     request._selected_city = city
     return city
 
 
 def city_query(city, city_field='user__city', pin_field='user__pincode'):
+    if city:
+        city = clean_city(city)
     query = Q(pk__in=[])
     for alias in ALIASES.get(city.casefold(), (city,)):
         query |= Q(**{city_field+'__iexact': alias})

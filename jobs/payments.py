@@ -121,7 +121,14 @@ def verify_payment(request):
 
 @private
 def admin_payments(request):
-    return render(request,'payments/admin.html',{'tab':'payments','payments':Paginator(PromotionPayment.objects.select_related('user','company','offer','ad').prefetch_related('products').order_by('-pk'),30).get_page(request.GET.get('page'))})
+    records=PromotionPayment.objects.select_related('user','company','offer','ad').prefetch_related('products').order_by('-pk')
+    shop_id=request.GET.get('shop','')
+    if shop_id.isascii() and shop_id.isdigit() and len(shop_id)<=18:
+        records=records.filter(company_id=int(shop_id))
+    else:
+        shop_id=''
+    return render(request,'payments/admin.html',{'tab':'payments','payment_shop_filter':shop_id,
+        'payments':Paginator(records,30).get_page(request.GET.get('page'))})
 
 
 @private

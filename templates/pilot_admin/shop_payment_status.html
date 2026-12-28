@@ -1,0 +1,6 @@
+<section class="admin-panel shop-admin-payment"><h2>Shop registration payment</h2>
+<span class="shop-payment-badge {{ shop_payment.tone }}">{{ shop_payment.label }}</span>
+{% if shop_payment.payment.paid_at %}<p>Paid: &#8377;{{ shop_payment.payment.rupees|floatformat:2 }} &middot; {{ shop_payment.payment.paid_at|date:'d M Y, g:i A' }}</p>{% if shop_payment.payment.ends_at %}<p>Plan ends: {{ shop_payment.payment.ends_at|date:'d M Y, g:i A' }}</p>{% endif %}
+{% elif shop_payment.tone == 'pending' %}<p>No confirmed live registration payment recorded.</p>
+{% elif shop_payment.tone == 'free' %}<p>Existing shop with free access. Registration payment is not required.</p>{% endif %}
+<a class="button button-green" href="{% url 'admin_payments' %}?shop={{ company.pk }}">View this shop's payments &rarr;</a></section>

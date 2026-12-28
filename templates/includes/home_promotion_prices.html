@@ -1,0 +1,5 @@
+<a class="home-offer-slide home-promotion-prices" data-home-offer-slide href="{% url 'shop_promotion_plans' %}"{% if hidden %} hidden{% endif %}>
+  <span class="home-offer-badge">Promote on LocalFrom</span><strong>Get more local reach</strong>
+  <dl>{% for label,amount in home_promotion_prices %}<div><dt>{{ label }}</dt><dd>&#8377;{{ amount }}</dd></div>{% endfor %}</dl>
+  <small>30 days after admin approval</small><span class="home-offer-link">View plans <span aria-hidden="true">&#8594;</span></span>
+</a>

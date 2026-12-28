@@ -93,6 +93,8 @@ def overview(request, tab):
     query = request.GET.get('q', '').strip()[:150]
     if tab == 'shops':
         records = CompanyProfile.objects.select_related('user', 'user__shop').order_by('-pk')
+        from .admin_memberships import with_membership_payments
+        records=with_membership_payments(records)
         if query:
             records = records.filter(Q(company_name__icontains=query) | Q(company_id__icontains=query) | Q(user__phone__icontains=query) | Q(user__business_phone__icontains=query) | Q(user__city__icontains=query) | Q(user__pincode__icontains=query))
     else:
@@ -117,6 +119,10 @@ def overview(request, tab):
         if account_status in ('enabled','disabled'):records=records.filter(is_active=account_status=='enabled')
     city_filters = admin_city_options()
     page = Paginator(records, 20).get_page(request.GET.get('page'))
+    if tab=='shops':
+        from .admin_memberships import payment_status
+        for shop in page:
+            shop.admin_payment=payment_status(shop)
     return render(request, 'pilot_admin/overview.html', {
         'activity_filter':activity,'account_status_filter':account_status,'tab': tab, 'q': query, 'page': page, 'selected_city_filter':selected, 'admin_city_options':city_filters,
         'user_count': User.objects.count(), 'shop_count': CompanyProfile.objects.count(),
@@ -145,6 +151,7 @@ def shop_detail(request, pk):
 
 def shop_detail_context(company,access_form=None,priority_form=None):
     from .admin_shop_qr import card_context
+    from .admin_memberships import payment_status
     from .product_access import ProductAccessReviewForm
     if access_form is None:
         access_form=ProductAccessReviewForm(initial={'decision':'approve','product_limit':max(company.requested_product_limit or company.product_limit+5,company.product_limit+1)})
@@ -153,6 +160,7 @@ def shop_detail_context(company,access_form=None,priority_form=None):
         priority_form = ShopOrderForm(initial={'display_priority': company.display_priority})
     return {
         **card_context(company),
+        'shop_payment':payment_status(company),
         'priority_form': priority_form, 'call_stats': call_totals(company),
         'company': company, 'owner': company.user,
         'products': company.products.prefetch_related('images').all(),

@@ -43,3 +43,7 @@ html body.market-home .home-offer-carousel .home-offer-image{display:block;posit
  .home-offer-slide:has(.home-offer-image) .home-offer-discount{font-size:17px}
  .home-offer-slide:has(.home-offer-image) .home-offer-title,.home-offer-slide:has(.home-offer-image) .home-offer-link{font-size:10px}
 }
+
+.home-promotion-prices{height:286px;background:linear-gradient(145deg,#edf8ef,#fff9e9);padding:18px 16px 26px;gap:9px}.home-promotion-prices>strong{font-size:19px;line-height:1.3;margin:3px 0}.home-promotion-prices dl{margin:0;width:100%;display:grid;gap:8px}.home-promotion-prices dl>div{display:flex;justify-content:space-between;gap:5px;font-size:12px;line-height:1.5}.home-promotion-prices dt{min-width:0}.home-promotion-prices dd{margin:0;font-size:17px;font-weight:700;white-space:nowrap}.home-promotion-prices>small{font-size:10px;color:#667969}.home-offer-dots{flex-wrap:wrap}@media(max-width:640px){.home-promotion-prices{height:246px;padding:12px 10px 24px;gap:7px}.home-promotion-prices>strong{font-size:15px}.home-promotion-prices dl{gap:7px}.home-promotion-prices dl>div{font-size:10px}.home-promotion-prices dd{font-size:15px}.home-promotion-prices>small{font-size:9px}.home-offer-dots button{width:15px;min-width:15px}}
+
+.home-offer-slides>.home-offer-slide{height:286px}@media(max-width:640px){.home-offer-slides>.home-offer-slide{height:246px}}

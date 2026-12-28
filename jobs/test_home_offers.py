@@ -30,6 +30,8 @@ class HomeOfferCardsTests(TestCase):
         self.assertContains(response,reverse('offer_store',args=[live.pk]))
         self.assertContains(response,'data-product-photo')
         self.assertNotContains(response,'Discover local<br>favourites.')
+        self.assertContains(response,'home-promotion-prices')
+        self.assertEqual(response.context['home_promotion_prices'], [('Shop promotion',299),('Product promotion',99),('Offer promotion',79)])
         self.assertNotContains(response,'Expired')
         self.assertNotContains(response,'Inactive owner')
 
