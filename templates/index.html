@@ -14,6 +14,8 @@
   <link rel="stylesheet" href="{% static 'css/home-local.css' %}?v=1">
   <link rel="stylesheet" href="{% static 'css/shop.css' %}?v=1">
   <link rel="stylesheet" href="{% static 'css/home-studio.css' %}?v=4">
+  <link rel="stylesheet" href="{% static 'css/new-year-2027.css' %}?v=7">
+  <script src="{% static 'js/new-year-2027.js' %}?v=5" defer></script>
 
   {% if not request.user.is_authenticated %}<script src="{% static 'js/home-registration.js' %}?v=8" defer></script>{% endif %}
   <script src="{% static 'js/home-local.js' %}?v=1" defer></script>
@@ -50,8 +52,9 @@
   </section>
   {% if homepage_ads %}{% include 'includes/scheduled_ad_banner.html' %}{% endif %}
   {% if not homepage_ads %}<h1 class="sr-only">Local shops and products</h1>{% endif %}
-  <section class="market-promotion home-offers-promotion" aria-label="Shop offers and local products">
+  <section class="market-promotion home-offers-promotion ny27-promotion-layout" aria-label="Shop offers and local products">
     {% include 'includes/home_offer_cards.html' %}
+    {% include 'includes/new_year_2027_hero.html' %}
     <div class="market-product-photos" data-product-photos aria-hidden="true">
       <img class="market-collection" data-product-photo data-photo-label="Jewellery" src="{% static 'images/home-photo-jewellery.webp' %}" alt="" width="1280" height="1280" decoding="async" fetchpriority="high">
       <img class="market-collection" data-product-photo data-photo-label="Sarees" data-photo-src="{% static 'images/home-photo-sarees.webp' %}" alt="" width="1280" height="1280" decoding="async" hidden>
