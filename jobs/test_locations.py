@@ -26,10 +26,37 @@ class PincodeLookupTests(SimpleTestCase):
         remote.assert_not_called()
 
     @patch('jobs.locations.urlopen',side_effect=URLError('offline'))
+    def test_reported_localities_work_even_when_provider_is_offline(self,remote):
+        for pin,city in [('604402','Hasanamapettai'),('604502','Malayur')]:
+            self.assertEqual(lookup_pincode(pin)['city'],city)
+        remote.assert_not_called()
+
+    @patch('jobs.locations.urlopen')
+    def test_transient_failure_retries_and_remembers_success(self,remote):
+        payload=[{'Status':'Success','PostOffice':[{'Name':'Town','District':'District','State':'State'}]}]
+        remote.side_effect=[URLError('temporary'),io.BytesIO(json.dumps(payload).encode())]
+        self.assertEqual(lookup_pincode('600001')['city'],'Town')
+        self.assertEqual(remote.call_count,2)
+        cache.delete('local-from-pincode:600001')
+        remote.side_effect=URLError('offline')
+        self.assertEqual(lookup_pincode('600001')['city'],'Town')
+        self.assertEqual(remote.call_count,3)
+
+    @patch('jobs.locations.urlopen',side_effect=URLError('offline'))
+    def test_stale_cache_does_not_invent_missing_pincodes(self,remote):
+        known={'success':True,'area':'Town','city':'Town','district':'District','state':'State'}
+        cache.set('local-from-pincode:last-known:600001',known,3600)
+        self.assertEqual(lookup_pincode('600001',remote=False),known)
+        remote.assert_not_called()
+        self.assertEqual(lookup_pincode('600001'),known)
+        self.assertEqual(remote.call_count,1)
+
+    @patch('jobs.locations.urlopen',side_effect=URLError('offline'))
     def test_network_failure_is_not_reported_as_unknown_pincode(self,remote):
         response=api_pincode_lookup(RequestFactory().get('/'),'600001')
         self.assertEqual(response.status_code,503)
         self.assertEqual(json.loads(response.content)['code'],'lookup_unavailable')
+        self.assertEqual(remote.call_count,2)
 
     @patch('jobs.locations.urlopen')
     def test_provider_can_confirm_an_unknown_pincode(self,remote):

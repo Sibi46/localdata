@@ -6,4 +6,4 @@
     {% if saved_areas %}<div class="account-saved-areas"><span>Your saved areas</span>{% for code in saved_areas %}<form method="post" action="{% url 'select_area' %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.path }}"><button name="pincode" value="{{ code }}" {% if code == active_area %}aria-current="true"{% endif %}>{{ code }}</button></form>{% endfor %}<a href="{% url 'profile_edit' %}#profile-location">Edit areas</a></div>{% endif %}
   </details>
 </section>
-<script src="{% static 'js/area-names.js' %}?v=2" defer></script>
+<script src="{% static 'js/area-names.js' %}?v=3" defer></script>

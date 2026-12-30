@@ -1,11 +1,22 @@
 """Pincode locality lookup shared by onboarding, shops, and area labels."""
 import json
+import logging
 import re
 from functools import lru_cache
 from pathlib import Path
 from urllib.request import urlopen
 from django.core.cache import cache
 from .models import PinCode
+
+logger=logging.getLogger(__name__)
+FRESH_TTL=7*86400
+LAST_KNOWN_TTL=90*86400
+
+
+def remember(pin,data):
+    cache.set('local-from-pincode:'+pin,data,FRESH_TTL)
+    cache.set('local-from-pincode:last-known:'+pin,data,LAST_KNOWN_TTL)
+    return data
 
 
 class PincodeLookupUnavailable(Exception):
@@ -26,27 +37,37 @@ def lookup_pincode(pin,remote=True):
     if local:
         area=local.area_name or local.district.name
         data={'success':True,'area':area,'city':area,'district':local.district.name,'state':local.district.state.name}
-        cache.set(key,data,86400)
-        return data
+        return remember(pin,data)
     pilot=pilot_pincodes().get(pin)
     if pilot:
         data={'success':True,**pilot}
-        cache.set(key,data,86400)
-        return data
-    if not remote:return None
-    try:
-        with urlopen(f'https://api.postalpincode.in/pincode/{pin}',timeout=6) as response:
-            payload=json.loads(response.read())
-        if not isinstance(payload,list) or not payload or not isinstance(payload[0],dict):
-            raise PincodeLookupUnavailable()
-        if payload[0].get('Status') not in ('Success','Error'):
-            raise PincodeLookupUnavailable()
-        offices=payload[0].get('PostOffice') if payload[0].get('Status')=='Success' else None
-        if not offices:return None
-        office=next((item for item in offices if item.get('BranchType')=='Head Post Office'),None) or next((item for item in offices if item.get('BranchType')=='Sub Post Office'),offices[0])
-        area=office.get('Name','')
-        data={'success':True,'area':area,'city':area,'district':office.get('District',''),'state':office.get('State','')}
-        cache.set(key,data,86400)
-        return data
-    except (OSError,ValueError,KeyError,TypeError,IndexError) as error:
-        raise PincodeLookupUnavailable() from error
+        return remember(pin,data)
+    last_known=cache.get('local-from-pincode:last-known:'+pin)
+    if not remote:return last_known
+    # One bounded retry for transient failures; never treat an outage as an
+    # invalid pincode or invent a locality. Each attempt has a 3s socket timeout.
+    failure=None
+    for attempt in range(2):
+        try:
+            with urlopen(f'https://api.postalpincode.in/pincode/{pin}',timeout=3) as response:
+                payload=json.loads(response.read())
+            if not isinstance(payload,list) or not payload or not isinstance(payload[0],dict):
+                raise PincodeLookupUnavailable()
+            status=payload[0].get('Status')
+            if status not in ('Success','Error'):raise PincodeLookupUnavailable()
+            if status=='Error':return None
+            offices=payload[0].get('PostOffice')
+            if not isinstance(offices,list) or not offices or not all(isinstance(item,dict) for item in offices):
+                raise PincodeLookupUnavailable()
+            office=next((item for item in offices if item.get('BranchType')=='Head Post Office'),None) or next((item for item in offices if item.get('BranchType')=='Sub Post Office'),offices[0])
+            area=office.get('Name','')
+            if not isinstance(area,str) or not area.strip():raise PincodeLookupUnavailable()
+            data={'success':True,'area':area,'city':area,'district':office.get('District',''),'state':office.get('State','')}
+            return remember(pin,data)
+        except (PincodeLookupUnavailable,OSError,ValueError,KeyError,TypeError,IndexError) as error:
+            failure=error
+            if last_known:return last_known
+    # No exception messages, request data, phone numbers or provider URLs.
+    logger.warning('Postal lookup unavailable after retry; category=%s provider_status=%s',
+                   type(failure).__name__,getattr(failure,'code','unavailable'))
+    raise PincodeLookupUnavailable() from failure

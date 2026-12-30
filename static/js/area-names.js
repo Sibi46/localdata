@@ -5,8 +5,8 @@
     if (!pending.has(pin)) {
       pending.set(pin, fetch('/api/pincode/' + pin + '/', {credentials: 'same-origin'})
         .then(response => response.ok ? response.json() : null)
-        .then(data => data && data.success ? data : null)
-        .catch(() => null));
+        .then(data => {if(data && data.success)return data;pending.delete(pin);return null;})
+        .catch(() => {pending.delete(pin);return null;}));
     }
     return pending.get(pin);
   }
